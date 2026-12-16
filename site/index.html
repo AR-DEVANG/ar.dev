@@ -514,6 +514,11 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *:before,html[data-motio
         }
       }
       lastIdx = i;
+      if (e.pointerType && e.pointerType !== 'mouse') {
+        // A finger on the ground is usually the start of a scroll: glow only. No label, tint or filter;
+        // on touch screens the field chips do the filtering.
+        clearHover(); kick(); return;
+      }
       overGround = !(e.target instanceof Element && e.target.closest(CONTENT));
       document.body.classList.toggle('over-ground', overGround);
       hoverRegion = overGround ? cells[i].region : -1;
@@ -527,9 +532,16 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *:before,html[data-motio
       }
       kick();
     }
+    function clearHover() {
+      overGround = false; hoverRegion = -1;
+      document.body.classList.remove('over-ground');
+      tip && tip.classList.remove('on');
+    }
     addEventListener('pointermove', move, { passive: true });
     addEventListener('pointerdown', move, { passive: true });
-    document.addEventListener('pointerleave', () => { hoverRegion = -1; tip && tip.classList.remove('on'); kick(); });
+    document.addEventListener('pointerleave', () => { clearHover(); kick(); });
+    // Content moves under a still pointer while scrolling, so a label from before the scroll is stale.
+    addEventListener('scroll', () => { if (overGround || hoverRegion >= 0) { clearHover(); kick(); } }, { passive: true });
     addEventListener('click', e => {
       if (!overGround || (e.target instanceof Element && e.target.closest(CONTENT))) return;
       const i = cellAt(e.clientX, e.clientY);
