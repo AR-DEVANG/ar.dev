@@ -19,6 +19,9 @@ import os, pathlib, re, sys, tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT = pathlib.Path.home() / 'Desktop/AR.DEV/Genesis/PRODIGAL SON/private/denylist.txt'
 PUBLIC_EMAIL = 'devangchawhan2@gmail.com'
+# Exact strings Devang ruled public on 2026-12-16 even though the block list would catch them.
+ALLOWED_STRINGS = [PUBLIC_EMAIL, 'https://100x-campus.vercel.app/']
+ALLOWED = re.compile('|'.join(re.escape(s) for s in ALLOWED_STRINGS), re.I)
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', 'private', 'qa', '.claude'}  # private/ and qa/ are gitignored
 SKIP_FILES = {'site/config.json', 'tools/leak_scan.py'}  # the scanner holds its own test fixtures
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
@@ -61,7 +64,7 @@ def scan(root, rules):
             hits += [(rel, 0, f'metadata: {why}') for why in binary_metadata(p)]
             continue
         for n, line in enumerate(text.splitlines(), 1):
-            bare = re.sub(re.escape(PUBLIC_EMAIL), ' ', line, flags=re.I)  # the published address is allowed, by Devang's ruling of 2026-12-16
+            bare = ALLOWED.sub(' ', line)  # strings Devang ruled public, 2026-12-16
             for term, rx in rules:
                 if rx.search(bare):
                     hits.append((rel, n, term))
