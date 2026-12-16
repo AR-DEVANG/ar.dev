@@ -1,0 +1,258 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Umbrella v2 Proposal</title>
+<style>
+/* Layout: one reading column on salt; a wide map band for the rail; tables scroll inside their own boxes.
+   The piece's own register: salt, ink, hairlines, mono labels. Rust marks only the umbrella and its portals. */
+:root{
+  --salt:#F1EEE7; --paper:#F7F5F0; --ink:#1A1916; --ink-2:#6B665D; --hair:rgba(26,25,22,.16); --rust:#B4532A;
+  --sans:-apple-system,"Helvetica Neue",Arial,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+body{background:var(--salt);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding-inline:24px;padding-block:48px 96px}
+.mono{font:11px/1.45 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+h1{font:300 clamp(34px,5.4vw,60px)/1.02 var(--sans);letter-spacing:-.02em;margin:14px 0 20px;text-wrap:balance;max-width:16ch}
+h2{font:400 24px/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+h3{font:600 15px/1.3 var(--sans);margin:28px 0 8px}
+p{margin:0 0 .9em;max-width:68ch}
+.lede{font-size:19px;line-height:1.55;max-width:60ch}
+section{border-top:1px solid var(--hair);padding-top:22px;margin-top:52px}
+section > .mono:first-child{margin-bottom:10px}
+a{color:var(--ink)}
+.go{display:inline-flex;gap:10px;align-items:center;margin:8px 0 4px;padding:10px 14px;border:1px solid var(--ink);text-decoration:none;font:12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;background:var(--paper)}
+.go:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.go span{color:var(--rust)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:26px 0 0}
+.strip figure{margin:0;min-width:0}
+.strip img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--hair)}
+.strip figcaption{margin-top:6px}
+.scroll{overflow-x:auto;margin:14px 0 4px;border:1px solid var(--hair);background:var(--paper)}
+svg.map{display:block;min-width:760px;width:100%;height:auto}
+.map text{font:10.5px var(--mono);letter-spacing:.08em;fill:var(--ink)}
+.map .sub{fill:var(--ink-2)}
+.map .flight{fill:none;stroke:var(--ink);stroke-width:1.2}
+.map .portal{fill:none;stroke:var(--rust);stroke-width:1.6;stroke-dasharray:5 5}
+.map .proto{stroke-width:3}
+.map .st{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.map .hair{stroke:var(--hair);stroke-width:1}
+.map .ridge{stroke:var(--ink-2);stroke-width:3;stroke-linecap:round}
+.map .lake{fill:none;stroke:var(--ink-2);stroke-width:1;stroke-dasharray:2 3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 0}
+.legend i{display:inline-block;width:26px;height:0;border-top:1.4px solid var(--ink);vertical-align:middle;margin-right:8px}
+.legend i.p{border-top:1.6px dashed var(--rust)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair)}
+th{font:10.5px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);font-weight:400}
+td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.t-wide{min-width:720px}
+.ok{font:11px var(--mono);letter-spacing:.08em}
+.flag{font:11px var(--mono);letter-spacing:.08em;color:var(--rust)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px}
+.cols > div{min-width:0}
+ul{margin:0 0 .9em;padding-left:18px;max-width:68ch}
+li{margin:.2em 0}
+.ask{background:var(--paper);border:1px solid var(--ink);padding:18px 20px;margin-top:16px}
+.ask ol{margin:0;padding-left:20px}
+.ask li{margin:.5em 0}
+code{font:13px var(--mono);background:var(--paper);padding:1px 4px}
+@media (max-width:720px){
+  .wrap{padding-inline:16px;padding-block:32px 72px}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .lede{font-size:17px}
+}
+</style>
+<a class="home-link" href="../../" style="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));z-index:50;font:12px/1.2 ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',sans-serif;color:var(--ink-2);background:var(--salt);border:1px solid var(--hair);padding:4px 7px;text-decoration:none">← devangchawhan.com</a>
+
+<div class="wrap">
+  <div class="mono">The Man with the Umbrella · v2 · proposal · 5 Oct 2026</div>
+  <h1>One salt plane, ten places, one rail</h1>
+  <p class="lede">The spatial version works at prototype scale. Time runs west to east across a single Kutch salt plane at 2&nbsp;m a year. Scroll moves the camera along a curved rail, and the umbrella is a working portal. The 1899 → 1819 misfire is built and passes the gate on desktop, phone and reduced motion. The full build needs five contract changes from you, listed below.</p>
+  <a class="go" href="proto.html">Open the prototype <span>→</span> chapters 02 → 03, about 30 s of scroll</a>
+  <p class="mono">Scroll to travel · drag to look · click the umbrella to open it · “Is that true?” shows the reality layer</p>
+
+  <div class="strip">
+    <figure><img src="frames/f0.jpg" alt="The village in 1899: Meghji with the closed umbrella and a chair on the road, families walking away east, the chapter's keyframe standing as a board."><figcaption class="mono">0.00 · 1899, the road</figcaption></figure>
+    <figure><img src="frames/f2.jpg" alt="Looking up through the open umbrella: every hex panel shows the same green landscape."><figcaption class="mono">0.29 · somewhere green</figcaption></figure>
+    <figure><img src="frames/f4.jpg" alt="The umbrella folded into a geodesic sphere; through its doorway, 1819 at dusk."><figcaption class="mono">0.57 · the doorway</figcaption></figure>
+    <figure><img src="frames/f6.jpg" alt="1819 at dusk: the ridge across the horizon and Sindri fort half sunk in the lake, both labelled."><figcaption class="mono">0.86 · 1819, the fort</figcaption></figure>
+  </div>
+
+  <section>
+    <div class="mono">01 · World layout</div>
+    <h2>The timeline becomes geography</h2>
+    <p>x = (year − 1819) × 2&nbsp;m. Reading order flies forward in time and jumps backward through the umbrella. From the 1899 village, the Allah Bund stands 160&nbsp;m west: a 6&nbsp;m ridge there subtends about 2°, so 1819 reads as far off, and as the past.</p>
+    <div class="scroll">
+      <svg class="map" viewBox="0 0 1000 350" role="img" aria-label="Top-down plan of the rail: ten chapter stations placed by year from west (1819) to east (2070), connected by flights, with two portal jumps between 1899, 1819 and 1956.">
+        <!-- year axis: x(year) = 40 + ((year-1819)*2 + 40)*1.68 -->
+        <line class="hair" x1="40" y1="316" x2="985" y2="316"/>
+        <g class="sub">
+          <line class="hair" x1="107" y1="310" x2="107" y2="322"/><text x="107" y="338" text-anchor="middle" class="sub">1819</text>
+          <line class="hair" x1="299" y1="310" x2="299" y2="322"/><text x="299" y="338" text-anchor="middle" class="sub">1876</text>
+          <line class="hair" x1="376" y1="310" x2="376" y2="322"/><text x="376" y="338" text-anchor="middle" class="sub">1899</text>
+          <line class="hair" x1="568" y1="310" x2="568" y2="322"/><text x="560" y="338" text-anchor="end" class="sub">1956</text>
+          <line class="hair" x1="608" y1="310" x2="608" y2="322"/><text x="614" y="338" class="sub">1968</text>
+          <line class="hair" x1="719" y1="310" x2="719" y2="322"/><text x="719" y="338" text-anchor="middle" class="sub">2001</text>
+          <line class="hair" x1="803" y1="310" x2="803" y2="322"/><text x="803" y="338" text-anchor="middle" class="sub">today</text>
+          <line class="hair" x1="951" y1="310" x2="951" y2="322"/><text x="951" y="338" text-anchor="middle" class="sub">2070</text>
+        </g>
+        <text x="985" y="304" text-anchor="end" class="sub">west → east = time · 2 m a year</text>
+        <!-- 1819 ground: the ridge and the lake -->
+        <line class="ridge" x1="50" y1="22" x2="50" y2="296"/>
+        <text x="58" y="30" class="sub">Allah Bund · ridge</text>
+        <ellipse class="lake" cx="91" cy="89" rx="44" ry="34"/>
+        <!-- flights -->
+        <path class="flight" d="M258,250 C280,215 290,190 299,170 L376,170"/>
+        <path class="flight" d="M568,215 C600,170 612,110 608,65 C660,60 700,150 719,207 C770,222 800,170 803,125 L813,137 C870,150 920,150 951,170"/>
+        <!-- portals -->
+        <path class="portal proto" d="M376,170 C300,48 180,60 107,110"/>
+        <path class="portal" d="M107,110 C200,300 450,295 568,215"/>
+        <!-- stations -->
+        <g>
+          <circle class="st" cx="258" cy="250" r="6"/><text x="270" y="254">00 · the cable</text>
+          <circle class="st" cx="299" cy="170" r="6"/><text x="286" y="193" text-anchor="middle">01 · 1876</text><text x="286" y="206" text-anchor="middle" class="sub">village, intact</text>
+          <circle class="st" cx="376" cy="170" r="7"/><text x="386" y="193">02 · 1899</text><text x="386" y="206" class="sub">same village, empty</text>
+          <circle class="st" cx="107" cy="110" r="7"/><text x="122" y="132">03 · 1819</text><text x="122" y="145" class="sub">Sindri, the lake</text>
+          <circle class="st" cx="568" cy="215" r="6"/><text x="560" y="240" text-anchor="end">04 · 1956</text><text x="560" y="253" text-anchor="end" class="sub">Anjar, rain</text>
+          <circle class="st" cx="608" cy="65" r="6"/><text x="620" y="56">05 · 1968</text><text x="620" y="43" class="sub">Kanjarkot, the award line</text>
+          <circle class="st" cx="719" cy="207" r="6"/><text x="728" y="232">06 · 2001</text><text x="728" y="245" class="sub">rubble, dust</text>
+          <circle class="st" cx="803" cy="125" r="6"/><text x="796" y="110" text-anchor="end">07 · today</text>
+          <circle class="st" cx="813" cy="137" r="5"/><text x="826" y="134">08 · the child</text>
+          <circle class="st" cx="951" cy="170" r="8"/><text x="951" y="198" text-anchor="middle">09 · 2070</text><text x="951" y="211" text-anchor="middle" class="sub">pavilion, orbit</text>
+        </g>
+        <text x="40" y="14" class="sub">cover and credits: aerial, over the whole plane</text>
+        <text x="258" y="80" class="sub">built: 02 → 03</text>
+      </svg>
+    </div>
+    <div class="legend mono"><span><i></i>flight along the rail</span><span><i class="p"></i>portal through the umbrella</span><span>heavy dash = the prototype</span></div>
+
+    <h3>Stations and camera beats</h3>
+    <p>Every chapter follows the same beat: arrive by flight or portal, rest on the first text step (auto-center lands here), act (the umbrella changes state on scroll or tap), leave. Drag looks ±40° and eases back when released.</p>
+    <div class="scroll">
+      <table class="t-wide">
+        <tr><th>Ch</th><th>Year</th><th>Place</th><th class="n">x, z (m)</th><th>Light</th><th>Umbrella</th><th>Arrives by</th></tr>
+        <tr><td class="n">00</td><td>—</td><td>The ten keyframes as a wall of screens</td><td class="n">90, 50</td><td>salt</td><td>closed</td><td>descent from the aerial</td></tr>
+        <tr><td class="n">01</td><td>1876</td><td>The village, intact; the railway on the north horizon</td><td class="n">114, 0</td><td>salt</td><td>closed</td><td>flight</td></tr>
+        <tr><td class="n">02</td><td>1899</td><td>The same village, 46 m east, emptied</td><td class="n">160, 0</td><td>salt</td><td>open → portal</td><td>flight</td></tr>
+        <tr><td class="n">03</td><td>1819</td><td>Allah Bund, the new lake, Sindri</td><td class="n">0, −40</td><td>dusk, ink</td><td>portal</td><td>portal, backward</td></tr>
+        <tr><td class="n">04</td><td>1956</td><td>Anjar, the camps</td><td class="n">274, 30</td><td>rain grey</td><td>open</td><td>portal, forward</td></tr>
+        <tr><td class="n">05</td><td>1968</td><td>Kanjarkot: the table, the award line drawn on the salt</td><td class="n">298, −70</td><td>salt glare</td><td>open</td><td>flight</td></tr>
+        <tr><td class="n">06</td><td>2001</td><td>Anjar and Bhuj, rubble</td><td class="n">364, 25</td><td>dust</td><td>fallen</td><td>flight</td></tr>
+        <tr><td class="n">07</td><td>Today</td><td>White Rann; a chair, a fort, a tent from other stations drift in</td><td class="n">414, −30</td><td>white</td><td>dropped, half open</td><td>flight</td></tr>
+        <tr><td class="n">08</td><td>Today</td><td>Same salt; the child</td><td class="n">420, −22</td><td>golden</td><td>open</td><td>walk</td></tr>
+        <tr><td class="n">09</td><td>2070</td><td>The pavilion; six Meghjis aged 20–90 on chairs</td><td class="n">502, 0</td><td>rain on green</td><td>pavilion</td><td>flight; drag becomes orbit</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="mono">02 · Contract changes</div>
+    <h2>Five PHILOSOPHY changes and the new words, for your approval</h2>
+    <div class="scroll">
+      <table class="t-wide">
+        <tr><th>#</th><th>PHILOSOPHY now</th><th>Proposed</th></tr>
+        <tr><td class="n">P1</td><td>One 3D object, not ten 3D sets.</td><td><b>One world, blocked out.</b> One salt plane with ten places, plain massing in salt and ink. The umbrella is the only finished object; each place stays placeholder until a capture replaces it (v2.x).</td></tr>
+        <tr><td class="n">P2</td><td>The keyframes carry the image; the page is mostly photograph and type.</td><td>The keyframes are <b>frames of record standing in the world</b>, a board at each chapter's place. Reading is a walk past them.</td></tr>
+        <tr><td class="n">P3</td><td>Motion is the umbrella opening and the year changing.</td><td>Add <b>the camera travelling the rail</b>. The reader moves it by scroll or drag. Nothing moves by itself: no idle orbit; the families walk with scroll, not with time.</td></tr>
+        <tr><td class="n">P4</td><td>No shadows, glow, gradients or second accent.</td><td>Unchanged for CSS. In the world, <b>linear fog to the era's ground colour is the horizon</b>; no bloom, glow, shadow maps, chromatic aberration or post-processing. Places are lit on the salt–ink axis only: 1819's dusk is ink, not violet.</td></tr>
+        <tr><td class="n">P5</td><td>One accent, rust, for the umbrella alone.</td><td>Unchanged, with one stated exception: <b>green, only through the umbrella's panels</b>, as the ch2 frame of record has it, tagged FICTION.</td></tr>
+        <tr><td class="n">P6</td><td>Three open ⟨decide⟩ items.</td><td>Close placement (its own page) and 3D scope (replaced by P1). The spatial reference URL stays open.</td></tr>
+      </table>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>BUILD_BRIEF (derived; rewritten after approval)</h3>
+        <ul>
+          <li>three.js replaces the hand-written WebGL: the world needs a scene graph, render targets, raycasting, instancing and fog.</li>
+          <li>A fixed canvas under a DOM column of 100vh steps; step <i>i</i> is rail position <i>i</i>/(n−1). The text stays real DOM.</li>
+          <li>Rail: Hermite curves on non-uniform knots. Portal transform <code>TM = B · R180 · A⁻¹</code>; the camera switches 0.12 m before the doorway plane.</li>
+          <li>Umbrella: v1.1's 37-cell mappings, with the portal squared to its doorway so a camera can pass through.</li>
+          <li>Panels and doorway sample a render target in screen space; the misfire flips cells one by one.</li>
+          <li>CSP becomes <code>script-src 'self'</code> plus the inline hash (<code>node tools/build.cjs v2</code>).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>CONTENT additions (yours to approve)</h3>
+        <ul>
+          <li>Labels: The village · 1899 · Allah Bund · 1819 · West, eighty years back · Sindri · 1819</li>
+          <li>Reality tags: Real · a ridge about 6 m high, 80 km long · Real · the fort sank into a new lake · Real · 1819 Rann of Kutch earthquake · Fiction · the portal is the story's (all #3, except the fiction)</li>
+          <li>Controls: Drag to look · Open / Close the umbrella · State · Portal</li>
+          <li>Like CONTENT, the labels never name the village.</li>
+        </ul>
+        <h3>TOKENS (derived)</h3>
+        <ul><li>Ghost year removed. Era tokens: day #F1EEE7 with fog 60–430 m, dusk #3A3935 with fog 24–240 m. Text cards are salt with a hairline; callout lines turn salt at dusk.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="mono">03 · Asset budget</div>
+    <h2>Fits under 1 MB per file until splats arrive</h2>
+    <div class="scroll">
+      <table class="t-wide">
+        <tr><th>Asset</th><th class="n">Size</th><th>Against the 1 MB rule</th></tr>
+        <tr><td>index.html, inline app</td><td class="n">44 KB (2 places)</td><td>Full v2 ≈ 100–150 KB, assuming size grows linearly with places <span class="ok">✓</span></td></tr>
+        <tr><td>vendor/three.min.js, r186, 35 exports</td><td class="n">548 KB</td><td>The build fails above 1 MB <span class="ok">✓</span></td></tr>
+        <tr><td>Keyframes, 10 JPGs</td><td class="n">159–310 KB each</td><td>Load the current station ± 2 <span class="ok">✓</span></td></tr>
+        <tr><td>Ground, figures, sets</td><td class="n">0 B</td><td>Generated at load</td></tr>
+        <tr><td>GPU textures, all 10 resident</td><td class="n">≈ 56 MB</td><td>The phone keeps ≤ 3 resident, ≈ 17 MB</td></tr>
+        <tr><td><b>Prototype first load, measured</b></td><td class="n"><b>1.10 MB</b></td><td>HTML + three + 2 keyframes</td></tr>
+        <tr><td>Spark 2.3.1, spark.module.min.js</td><td class="n">2.67 MB</td><td><span class="flag">Breaks the rule by itself</span></td></tr>
+        <tr><td>A splat place (v2.x)</td><td class="n">≤ 8 MB proposed</td><td>As ≤ 1 MB .spz pages, loaded within one station. Spark 2.3.1 ships paged and LoD splat classes; untested here</td></tr>
+      </table>
+    </div>
+    <p><b>Performance.</b> Desktop: pixel ratio ≤ 1.5, at most three render-target passes at half resolution. Phone: pixel ratio 1, targets at 0.35×, no antialias. Other worlds render only while something on screen shows them. In headless SwiftShader, which is software rendering, the prototype held 26–56 fps while scrolling. That is a floor. The mid-laptop number still needs a measurement on a real GPU.</p>
+  </section>
+
+  <section>
+    <div class="mono">04 · Stack, checked 5 Oct 2026</div>
+    <div class="scroll">
+      <table class="t-wide">
+        <tr><th>Package</th><th class="n">Version</th><th>Licence</th><th>Decision</th></tr>
+        <tr><td>three</td><td class="n">0.186.1</td><td>MIT</td><td><b>Vendored</b>, tree-shaken; tarball sha256 pinned in tools/vendor-three.cjs</td></tr>
+        <tr><td>nytimes/three-story-controls</td><td class="n">1.0.6</td><td>Apache-2.0. GitHub's NOASSERTION is because the LICENSE file is the short-form notice</td><td><b>Technique only.</b> Needs GSAP as a peer; last push 2023-10-06. About 40 lines here replace its CameraRig</td></tr>
+        <tr><td>sparkjsdev/spark</td><td class="n">2.3.1</td><td>MIT</td><td>v2.x, after the hosting ruling</td></tr>
+        <tr><td>theatre-js/theatre</td><td class="n">0.7.2</td><td>Apache-2.0</td><td>Not now: the rail has 14 keys. Revisit above ~60</td></tr>
+        <tr><td>drei MeshPortalMaterial, r3f-scroll-rig</td><td class="n">—</td><td>—</td><td>Technique references; no code taken</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="mono">05 · Gate, prototype, final run</div>
+    <h2 id="gate-h">All 11 rows pass; CSP 0 violations</h2>
+    <div class="scroll">
+      <table class="t-wide" id="gate">
+        <tr><th>#</th><th>Check</th><th>Result</th></tr>
+        <tr><td class="n">1</td><td>Desktop 1440 and 1280</td><td>No horizontal scroll, no element past the edge</td></tr>
+        <tr><td class="n">2</td><td>Phone 390 × 844, touch</td><td>No horizontal scroll, no clipped type; 5 rail stops reached</td></tr>
+        <tr><td class="n">3</td><td>Assets</td><td>Every response 200; both keyframes decoded</td></tr>
+        <tr><td class="n">4</td><td>Script parse</td><td>0 page errors</td></tr>
+        <tr><td class="n">5</td><td>Console</td><td>0 errors, 0 warnings, all five runs</td></tr>
+        <tr><td class="n">6</td><td>Interaction, driven</td><td>All 8 steps reached (p 0 → 1, side switch at 0.66, chip 1899 → 1819); a canvas click opened the umbrella, the button closed it; a drag turned 0.70 rad and eased back to 0; the reality toggle showed 2 claim tags and the callout tags</td></tr>
+        <tr><td class="n">7</td><td>Reduced motion</td><td>Still path: canvas off, both keyframes shown at full height, all 7 paragraphs visible</td></tr>
+        <tr><td class="n">8</td><td>Dark scheme</td><td>Not declared; renders on salt, unchanged</td></tr>
+        <tr><td class="n">9</td><td>Remote requests</td><td>0</td></tr>
+        <tr><td class="n">10</td><td>Leak check</td><td>No emails, phones or family terms; the village is never named</td></tr>
+        <tr><td class="n">11</td><td>Fact check</td><td>12 numbers on the page, 0 not found in Story Bible §13</td></tr>
+        <tr><td class="n">CSP</td><td>Real header over local HTTP</td><td>0 violations with <code>script-src 'self' 'sha256-…'</code></td></tr>
+        <tr><td class="n">Motion</td><td>Wheel burst of 12 ticks</td><td>Smoothed lag, then auto-center from 1200 px to the step at 900 px after 1.4 s idle</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="mono">06 · Open for you</div>
+    <div class="ask">
+      <ol>
+        <li><b>Approve or strike P1–P6 and the CONTENT additions.</b> The full ten-chapter build waits on these.</li>
+        <li><b>Where do splat binaries live?</b> Proposal: outside the site's git, in a deploy-only folder, with the repository keeping a manifest of sha256 hashes. Not needed until v2.x.</li>
+        <li><b>A live reference for the rail</b> (protocol §3, step 1). igloo.inc still governs the scroll; the camera rail has none yet.</li>
+      </ol>
+    </div>
+    <p class="mono">v1.1 stays live at <a href="../umbrella/">its own page</a>, unchanged. This proposal is a separate page.</p>
+  </section>
+</div>
+
+</body></html>

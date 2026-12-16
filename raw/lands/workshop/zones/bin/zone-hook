@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Claude Code PostToolUse hook - stamps provenance on every file a model writes.
+
+Transition table (mirror image of the human-edit sweep in `zone sweep`):
+
+    untagged  -> AI      first machine touch
+    Manual    -> Joint   the model edited something you wrote
+    AI        -> AI      still unread, just re-stamp the mtime
+    Joint     -> Joint   already shared, re-stamp
+
+Never blocks, never fails a tool call: always exits 0.
+"""
+import json
+import sys
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+
+try:
+    zone = SourceFileLoader("zonemod", str(Path.home() / ".local/bin/zone")).load_module()
+    payload = json.load(sys.stdin)
+    raw = (payload.get("tool_input") or {}).get("file_path")
+    if raw:
+        p = Path(raw)
+        if p.is_file():
+            current = zone.get_zone(p)
+            if current is None:
+                zone.set_zone(p, "ai")
+            elif current == "manual":
+                zone.set_zone(p, "joint")
+            else:
+                zone.stamp(p)
+except Exception:
+    pass
+sys.exit(0)

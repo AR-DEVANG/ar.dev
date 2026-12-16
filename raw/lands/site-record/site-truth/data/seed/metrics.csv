@@ -1,0 +1,5 @@
+key,label,value,target,unit,as_of
+conversations,Real conversations logged,0,5,people,2026-10-04
+demos,Demos given to named people,0,5,demos,2026-10-04
+captures,Spaces captured,0,2,spaces,2026-10-04
+accuracy,Scan vs tape: worst error,,,mm,

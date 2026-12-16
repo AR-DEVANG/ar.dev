@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Truth — Progress</title>
+<meta name="description" content="Public progress tracker for Site Truth: scan the site, check it against the bill.">
+<style>
+:root{
+  --bg:#FAF9F6; --ink:#141414; --muted:#6B6B6B; --line:#E4E1DA; --card:#FFFFFF;
+  --accent:#E8590C; --ok:#2B7A4B; --late:#B42318; --chip:#F1EEE7;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121212; --ink:#EDEBE6; --muted:#9A9791; --line:#2A2926; --card:#1A1918;
+  --accent:#FF7A33; --ok:#5CC28A; --late:#FF6B5E; --chip:#24221F; } }
+:root[data-theme="dark"]{ --bg:#121212; --ink:#EDEBE6; --muted:#9A9791; --line:#2A2926; --card:#1A1918;
+  --accent:#FF7A33; --ok:#5CC28A; --late:#FF6B5E; --chip:#24221F; }
+*{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 16px 80px}
+h1{font:600 clamp(40px,8vw,72px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em;margin:0 0 12px}
+h2{font:600 13px/1 inherit;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:48px 0 16px}
+.lede{font-size:clamp(18px,2.4vw,22px);max-width:40ch;margin:0 0 16px}
+.meta{color:var(--muted);font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:600}
+.src{color:var(--accent)}
+.grid{display:grid;gap:12px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.tile .v{font:600 34px/1 Georgia,serif}
+.tile .v small{font:400 15px/1 inherit;color:var(--muted)}
+.tile .l{color:var(--muted);font-size:14px;margin-top:8px}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.next{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.next .d{font:600 28px/1 Georgia,serif}
+.next .d.late{color:var(--late)}
+.next .t{margin-top:8px}
+.next .k{color:var(--muted);font-size:13px;margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.track{margin-bottom:24px}
+.track h3{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;margin:0 0 8px;gap:12px}
+.track h3 span{font-size:14px;color:var(--muted);font-weight:400;white-space:nowrap}
+.row{display:grid;grid-template-columns:90px 1fr 92px;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.row .st{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding-top:3px}
+.row .st.done{color:var(--ok)} .row .st.doing{color:var(--accent)} .row .st.blocked,.row .st.late{color:var(--late)}
+.row .it.done{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.row .n{color:var(--muted);font-size:14px;margin-top:2px}
+.row .n a{color:var(--accent)}
+.row .du{text-align:right;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row .du.late{color:var(--late)}
+.log .e{padding:12px 0;border-top:1px solid var(--line)}
+.log .h{font-size:14px;color:var(--muted)}
+.ipo{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.ipo .f{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.ipo .empty{color:var(--muted);font-style:italic}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (max-width:560px){ .row{grid-template-columns:1fr auto} .row .st{grid-column:1/-1;padding:0} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Site Truth</h1>
+    <p class="lede" id="oneLine"></p>
+    <div class="meta"><span>Updated <b id="updated">—</b></span><span id="today"></span><span class="src" id="source"></span></div>
+  </header>
+
+  <h2>Next up</h2>
+  <div class="grid next" id="next"></div>
+
+  <h2>Numbers</h2>
+  <div class="grid tiles" id="metrics"></div>
+
+  <h2>Plan</h2>
+  <div class="chips" id="chips" role="group" aria-label="Filter by track"></div>
+  <div id="tracks"></div>
+
+  <h2>Daily log</h2>
+  <div class="log" id="log"></div>
+
+  <h2>Input · Process · Output</h2>
+  <div class="grid ipo" id="ipo"></div>
+
+  <footer>
+    The team edits a Google Sheet in a shared Drive folder; this page reads its published tabs. A daily git snapshot keeps the history.
+    Conversations with real people stay in a private tab and appear here only as counts.
+  </footer>
+</div>
+
+<script>
+/* sheets.json holds the published-to-web CSV link for each Sheet tab. Empty = git snapshot, then seed. */
+let LIVE = {};
+
+function parseCSV(text){
+  const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++} else q=false } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=""; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f+=c;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  const head=rows.shift()||[];
+  return rows.filter(r=>r.some(v=>v.trim()!=="")).map(r=>Object.fromEntries(head.map((h,i)=>[h.trim(),(r[i]||"").trim()])));
+}
+
+async function load(name){
+  const tries=[[LIVE[name],"Live from the team sheet"],[`data/live/${name}.csv`,"Git snapshot"],[`data/seed/${name}.csv`,"Seed data"]];
+  for(const [url,label] of tries){
+    if(!url) continue;
+    try{ const r=await fetch(url,{cache:"no-store"}); if(r.ok){ const t=await r.text(); if(t.trim()) return {rows:parseCSV(t),label}; } }catch(e){}
+  }
+  return {rows:[],label:"No data"};
+}
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=new Date(); today.setHours(0,0,0,0);
+const parseDay=s=>{ s=(s||"").trim();
+  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s); if(m) return new Date(+m[1],m[2]-1,+m[3]);
+  m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s); return m?new Date(+m[3],m[1]-1,+m[2]):null; }; /* Sheets may turn typed dates into M/D/YYYY */
+const days=d=>Math.round((d-today)/864e5);
+const fmt=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const isDone=s=>s==="done"||s==="cut";
+
+(async()=>{
+  try{ const r=await fetch("sheets.json",{cache:"no-store"}); if(r.ok) LIVE=await r.json(); }catch(e){}
+  const [plan,daily,metrics,about]=await Promise.all(["plan","daily","metrics","about"].map(load));
+  document.getElementById("source").textContent=plan.label;
+  document.getElementById("today").textContent="Today "+fmt(today);
+  const A=Object.fromEntries(about.rows.map(r=>[r.field,r.value]));
+  if(A.project) document.getElementById("title").textContent=A.project;
+  document.getElementById("oneLine").textContent=A.one_line||"";
+
+  const items=plan.rows.map(r=>({...r,d:parseDay(r.due)}));
+  const open=items.filter(r=>!isDone(r.status)&&r.d).sort((a,b)=>a.d-b.d);
+
+  document.getElementById("next").innerHTML=open.slice(0,3).map(r=>{
+    const n=days(r.d); const late=n<0;
+    const label=late?`${-n}d late`:n===0?"Today":n===1?"Tomorrow":`${n} days`;
+    return `<div class="card"><div class="d ${late?"late":""}">${label}</div><div class="t">${esc(r.item)}</div><div class="k">${esc(r.track)} · ${fmt(r.d)} · ${esc(r.owner)}</div></div>`;
+  }).join("")||`<div class="card">Nothing open.</div>`;
+
+  document.getElementById("metrics").innerHTML=metrics.rows.map(m=>{
+    const v=m.value===""?"—":esc(m.value); const t=+m.target; const pct=t?Math.min(100,(+m.value||0)/t*100):0;
+    return `<div class="card tile"><div class="v">${v}${m.target?` <small>/ ${esc(m.target)}</small>`:` <small>${esc(m.unit)}</small>`}</div><div class="l">${esc(m.label)}</div>${t?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}</div>`;
+  }).join("");
+
+  const tracks=[...new Set(items.map(r=>r.track))];
+  let sel="All";
+  const chips=document.getElementById("chips");
+  function renderChips(){ chips.innerHTML=["All",...tracks].map(t=>`<button aria-pressed="${t===sel}">${esc(t)}</button>`).join(""); }
+  chips.addEventListener("click",e=>{ if(e.target.tagName==="BUTTON"){ sel=e.target.textContent; renderChips(); renderTracks(); } });
+  function renderTracks(){
+    document.getElementById("tracks").innerHTML=tracks.filter(t=>sel==="All"||t===sel).map(t=>{
+      const rs=items.filter(r=>r.track===t); const done=rs.filter(r=>isDone(r.status)).length;
+      return `<section class="track"><h3>${esc(t)}<span>${done} of ${rs.length} done</span></h3>
+        <div class="bar" style="margin:0 0 8px"><i style="width:${rs.length?done/rs.length*100:0}%"></i></div>`+
+        rs.map(r=>{
+          const late=r.d&&!isDone(r.status)&&days(r.d)<0; const st=late&&r.status!=="blocked"?"late":r.status;
+          const ev=r.evidence?` · <a href="${esc(r.evidence)}" rel="noopener" target="_blank">evidence</a>`:"";
+          return `<div class="row"><div class="st ${esc(st)}">${esc(st||"todo")}</div><div><div class="it ${isDone(r.status)?"done":""}">${esc(r.item)}</div>${r.notes||ev?`<div class="n">${esc(r.notes)}${ev}</div>`:""}</div><div class="du ${late?"late":""}">${r.d?fmt(r.d):""}<br>${esc(r.owner)}</div></div>`;
+        }).join("")+`</section>`;
+    }).join("");
+  }
+  renderChips(); renderTracks();
+
+  const log=[...daily.rows].sort((a,b)=>(parseDay(b.date)||0)-(parseDay(a.date)||0));
+  document.getElementById("updated").textContent=log[0]?.date?fmt(parseDay(log[0].date)):"—";
+  document.getElementById("log").innerHTML=log.map(e=>`<div class="e"><div class="h">${e.date?fmt(parseDay(e.date)):""} · ${esc(e.who)}${e.minutes?` · ${esc(e.minutes)} min`:""}</div><div>${esc(e.did)}</div>${e.next?`<div class="n" style="color:var(--muted)">Next: ${esc(e.next)}</div>`:""}${e.blocker?`<div style="color:var(--late)">Blocked: ${esc(e.blocker)}</div>`:""}</div>`).join("")||"<p>No entries yet.</p>";
+
+  const ipo=[["north_star","North Star"],["observation","Observation"],["hypothesis","Hypothesis"],["input","Input"],["process","Process"],["output","Output"],["time_before","Time before"],["time_after","Time after"],["metric","Metric"],["cannot_do_by_hand","Cannot yet be done by hand"],["verdict","Verdict"]];
+  document.getElementById("ipo").innerHTML=ipo.map(([k,l])=>`<div class="card"><div class="f">${l}</div>${A[k]?`<div>${esc(A[k])}</div>`:`<div class="empty">Not written yet</div>`}</div>`).join("");
+})();
+</script>
+</body>
+</html>

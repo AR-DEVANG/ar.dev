@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cohort Explorer's Map</title>
+<meta name="description" content="What your group knows: one shared hex map, one hex per member per domain.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-9 7.8-4.5 7.8 4.5 0 9-7.8 4.5-7.8-4.5Z' fill='%23b4472a'/%3E%3C/svg%3E">
+<style>
+/* Layout: one full-bleed hex map; chrome floats at the edges; detail opens as a side panel (a bottom sheet on phones). Tokens: ~/Dev/explorers-map TOKENS.md. */
+:root{
+  --paper:#f4f3ef; --paper2:#ecebe5; --card:#ffffff; --ink:#1b1b1b; --ink2:#5a5a58; --ink3:#6f6e6a;
+  --line:#e2e0da; --edge:#8f8b83; --accent:#b4472a; --accent-soft:rgba(180,71,42,.12); --fog:#dcd9d1;
+  --t2s:40%; --t2l:86%; --t3s:40%; --t3l:70%; --tss:34%; --tsl:46%; --tls:44%; --tll:28%;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#121211; --paper2:#1a1a18; --card:#1c1c1a; --ink:#eeece7; --ink2:#b3b0a9; --ink3:#8f8c85;
+  --line:#2e2d2a; --edge:#6b6860; --accent:#e0714d; --accent-soft:rgba(224,113,77,.16); --fog:#2a2927;
+  --t2s:28%; --t2l:22%; --t3s:32%; --t3l:36%; --tss:36%; --tsl:58%; --tls:55%; --tll:78%; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#121211; --paper2:#1a1a18; --card:#1c1c1a; --ink:#eeece7; --ink2:#b3b0a9; --ink3:#8f8c85;
+  --line:#2e2d2a; --edge:#6b6860; --accent:#e0714d; --accent-soft:rgba(224,113,77,.16); --fog:#2a2927;
+  --t2s:28%; --t2l:22%; --t3s:32%; --t3l:36%; --tss:36%; --tsl:58%; --tls:55%; --tll:78%; color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans);overflow:hidden}
+*{box-sizing:border-box}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.micro{font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#stage{position:fixed;inset:0;touch-action:none}
+#map{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+#map.drag{cursor:grabbing}
+.chrome{position:fixed;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:5px}
+#head{top:calc(16px + env(safe-area-inset-top,0px));left:16px;padding:12px 14px;max-width:min(360px,calc(100% - 32px))}
+#head h1{margin:2px 0 4px;font:500 22px/1.15 var(--sans);letter-spacing:-.02em;text-wrap:balance}
+#head p{margin:0;color:var(--ink2);font-size:13px}
+#live{margin-top:8px;font:500 11px/1.3 var(--mono);color:var(--ink3);display:flex;gap:6px;align-items:center}
+#live i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink3);display:inline-block}
+#live[data-s="live"] i{background:var(--ink);border-color:var(--ink)}
+#tools{position:fixed;z-index:5;top:calc(16px + env(safe-area-inset-top,0px));right:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 420px)}
+.tb{height:40px;min-width:40px;padding:0 12px;border:1px solid var(--line);background:var(--card);border-radius:5px;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}
+.tb[aria-pressed="true"]{border-color:var(--ink)}
+.tb.primary{border-color:var(--ink)}
+.tb svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+#legend{left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:10px 12px;display:grid;gap:6px;font-size:12px}
+#legend .row{display:flex;align-items:center;gap:8px}
+#legend svg{width:18px;height:18px;flex:none}
+#panel{top:calc(68px + env(safe-area-inset-top,0px));right:16px;width:400px;max-height:calc(100% - 100px);overflow:auto;padding:16px;display:grid;gap:14px;align-content:start}
+#panel h2{margin:0;font:500 22px/1.15 var(--sans);letter-spacing:-.02em;text-wrap:balance;padding-right:36px}
+#panel h3{margin:0 0 6px;font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#panel ul{margin:0;padding-left:18px}
+#panel section{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+#panel p{margin:0}
+.x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:1px solid var(--line);background:var(--card);border-radius:5px}
+.lv{display:flex;gap:4px;flex-wrap:wrap}
+.lv button{height:30px;min-width:34px;border:1px solid var(--line);background:var(--card);border-radius:5px;font:600 12px var(--mono)}
+.lv button[aria-pressed="true"]{border-color:var(--ink);background:var(--paper2)}
+.pill{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--edge);border-radius:3px;padding:3px 5px;color:var(--ink2);white-space:nowrap}
+.chip{display:inline-block;font-size:12px;line-height:1.2;border:1px solid var(--line);border-radius:3px;padding:2px 6px;margin:2px 4px 0 0;color:var(--ink2)}
+.btn{height:34px;padding:0 12px;border:1px solid var(--ink);background:var(--card);border-radius:5px;font-weight:500}
+.btn.quiet{border-color:var(--line)}
+.btn.danger{border-color:var(--accent);color:var(--accent)}
+.link{border:0;background:none;padding:0;font-weight:500;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:2px;text-align:left}
+.note{font-size:12px;color:var(--ink3)}
+.err{font-size:12px;color:var(--accent)}
+.dist{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:12px}
+.dist svg{height:14px;width:100%}
+.who{display:grid;gap:2px;padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
+.who:last-child{border-bottom:0}
+.who .top{display:flex;gap:8px;align-items:baseline;justify-content:space-between;min-width:0}
+.who .top .link{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.who.me{background:var(--paper2);margin:0 -8px;padding:8px}
+.who.hit .link{color:var(--accent)}
+.who a,.proof a{color:inherit;overflow-wrap:anywhere;font-size:12px}
+.field{display:grid;gap:4px;min-width:0}
+.field input,.field textarea,.field select{border:1px solid var(--edge);border-radius:5px;background:var(--card);padding:6px 8px;min-width:0;width:100%}
+.field input,.field select{height:34px}
+.field label{font-size:12px;color:var(--ink2);font-weight:500}
+.drow{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;min-width:0}
+.drow .more{grid-column:1/-1;display:grid;gap:6px}
+.drow .more textarea{min-height:52px;resize:vertical}
+.scale{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:12px;color:var(--ink2)}
+.scale b{font:600 11px var(--mono);color:var(--ink)}
+.rgh{font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:12px 0 2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#find{height:36px}
+#intro{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));padding:20px;display:grid;gap:10px;z-index:9}
+#intro h2{margin:0;font:500 26px/1.12 var(--sans);letter-spacing:-.03em}
+#intro p{margin:0;color:var(--ink2)}
+#toast{left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:8px 12px;font-size:13px;z-index:8;max-width:calc(100% - 32px)}
+svg text{font-family:var(--sans)}
+.lbl{fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+.rlbl{font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-family:var(--mono)}
+#map.far .meta{display:none}
+#map.vfar .dlbl,#map.vfar .meta,#map.vfar .rout,#map:not(.vfar) .rin{display:none}
+.dom{cursor:pointer}
+.dom:hover .h{stroke-width:2px}
+.sel .h{stroke:var(--ink)!important;stroke-width:2.2px}
+@media (max-width:1100px) and (min-width:761px){#tools .tb .w{display:none}}
+@media (max-width:760px){
+  #legend{display:none}
+  #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:66%;border-radius:5px 5px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  #head h1{font-size:18px}
+  #head p{display:none}
+  #head{right:16px;max-width:none}
+  #tools{top:calc(100px + env(safe-area-inset-top,0px));left:16px;right:16px;justify-content:flex-start;max-width:none}
+  .tb .w{display:none}
+  .tb.primary .w{display:inline}
+  #bIn,#bOut{display:none}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><svg id="map" role="img" aria-label="Hex map of what the cohort knows: one patch per domain, one hex per member"></svg></div>
+
+<header id="head" class="chrome">
+  <div class="micro">Explorer's Map · your group</div>
+  <h1>Cohort Explorer's Map</h1>
+  <p>What the cohort knows, one hex per member per domain. Add yourself and set your levels.</p>
+  <div id="live" data-s="wait" aria-live="polite"><i></i><span>Connecting…</span></div>
+</header>
+
+<nav id="tools" aria-label="Map controls">
+  <button class="tb primary" id="bMe" type="button"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span class="w">Add yourself</span></button>
+  <button class="tb" id="bFind" type="button"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><span class="w">Find people</span></button>
+  <button class="tb" id="bRoads" type="button" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M2 12c4-8 8 0 12-8" stroke-dasharray="2 2"/></svg><span class="w">Roads</span></button>
+  <button class="tb" id="bIn" type="button" aria-label="Zoom in">+</button>
+  <button class="tb" id="bOut" type="button" aria-label="Zoom out">−</button>
+  <button class="tb" id="bFit" type="button" aria-label="Show the whole map"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+</nav>
+
+<aside id="legend" class="chrome" aria-label="Legend"></aside>
+<aside id="panel" class="chrome" hidden aria-live="polite"></aside>
+<div id="toast" class="chrome" hidden role="status"></div>
+
+<div id="intro" class="chrome" hidden role="dialog" aria-labelledby="introH">
+  <div class="micro">How to read it</div>
+  <h2 id="introH">The middle is lit. The edges are fog.</h2>
+  <p>Each patch is a domain. Each hex in it is one of us, drawn at the depth we say we've reached. The deepest sit at the patch's core.</p>
+  <p>Roads join domains that the same people have both cleared. Follow one to find someone who can translate between them.</p>
+  <p>Anyone with this link can add themselves. Only you can change your entry.</p>
+  <button class="btn" id="introOk" type="button">Open the map</button>
+</div>
+
+<script src="vendor/supabase-2.117.2.js"></script>
+<script>
+const SEED = __SEED__;
+const SB = {url: "__SB_URL__", key: "__SB_KEY__"};
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const SVGNS="http://www.w3.org/2000/svg";
+const el=(n,a={},p)=>{const e=document.createElementNS(SVGNS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const LV=["Fog","Borrowed middle","Cleared","At the edge","Past the edge"];
+const TEST=["Not explored","Learning it. AI walks you through it; nothing finished yet","You finished something real with it, for yourself or someone else","Other people use or read what you made. You can see the field's walls","You made something original that others in the field adopt"];
+const REG=Object.fromEntries(SEED.regions.map(r=>[r.id,r]));
+const SEEDORDER=Object.fromEntries(SEED.domains.map((d,i)=>[d.id,i]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- backend: Supabase, or a local demo when no project is connected ---------- */
+const HAS_SB=/^https:\/\//.test(SB.url)&&SB.key.length>20&&window.supabase;
+function sbApi(){
+  const c=window.supabase.createClient(SB.url,SB.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const rpc=async(fn,args)=>{const {data,error}=await c.rpc(fn,args);if(error)throw new Error(error.message||"The server refused the change");return data};
+  return {
+    mode:"live",
+    async load(){const [d,m]=await Promise.all([c.from("domains").select("id,name,region,seed,created_by,created_at"),c.from("members").select("id,name,handle,levels,created_at,updated_at")]);
+      if(d.error||m.error)throw new Error((d.error||m.error).message);return {domains:d.data,members:m.data}},
+    subscribe(on,status){c.channel("map").on("postgres_changes",{event:"*",schema:"public",table:"members"},p=>on("members",p.eventType,p.new,p.old))
+      .on("postgres_changes",{event:"*",schema:"public",table:"domains"},p=>on("domains",p.eventType,p.new,p.old)).subscribe(s=>status(s==="SUBSCRIBED"?"live":"retry"))},
+    create:(t,n,h,l)=>rpc("create_member",{p_token:t,p_name:n,p_handle:h,p_levels:l}),
+    update:(id,t,n,h,l)=>rpc("update_member",{p_id:id,p_token:t,p_name:n,p_handle:h,p_levels:l}),
+    remove:(id,t)=>rpc("delete_member",{p_id:id,p_token:t}),
+    addDomain:(id,t,n,r)=>rpc("add_domain",{p_id:id,p_token:t,p_name:n,p_region:r})
+  };
+}
+function demoApi(){
+  const K="cxm-demo";const bc="BroadcastChannel" in window?new BroadcastChannel(K):null;
+  const read=()=>store.get(K)||{domains:SEED.domains.map(d=>({id:d.id,name:d.name,region:d.region,seed:true,created_by:null,created_at:"2026-09-29T00:00:00Z"})),members:[],keys:{}};
+  const write=(db,table,type,row,old)=>{store.set(K,db);const msg={table,type,row,old};if(bc)bc.postMessage(msg);return msg};
+  let listener=null;const now=()=>new Date().toISOString();
+  const own=(db,id,t)=>{if(db.keys[id]!==t)throw new Error("This entry can only be changed with its own edit key")};
+  const clean=(n,lo,hi,w)=>{n=String(n||"").replace(/\s+/g," ").trim();if(/[<>\u0000-\u001f]/.test(n))throw new Error(w+" has characters that are not allowed");if(n.length<lo||n.length>hi)throw new Error(w+" must be "+lo+"–"+hi+" characters");return n};
+  return {
+    mode:"demo",
+    async load(){const db=read();return {domains:db.domains,members:db.members}},
+    subscribe(on,status){if(bc)bc.onmessage=e=>on(e.data.table,e.data.type,e.data.row,e.data.old);listener=on;status("demo")},
+    async create(t,n,h,l){const db=read();const id=crypto.randomUUID();const row={id,name:clean(n,1,60,"Name"),handle:clean(h,0,80,"Handle"),levels:l,created_at:now(),updated_at:now()};db.members.push(row);db.keys[id]=t;write(db,"members","INSERT",row);return id},
+    async update(id,t,n,h,l){const db=read();own(db,id,t);const row=db.members.find(m=>m.id===id);Object.assign(row,{name:clean(n,1,60,"Name"),handle:clean(h,0,80,"Handle"),levels:l,updated_at:now()});write(db,"members","UPDATE",row)},
+    async remove(id,t){const db=read();own(db,id,t);db.members=db.members.filter(m=>m.id!==id);delete db.keys[id];write(db,"members","DELETE",null,{id})},
+    async addDomain(id,t,n,r){const db=read();own(db,id,t);n=clean(n,2,48,"Domain name");if(db.domains.some(d=>d.name.toLowerCase()===n.toLowerCase()))throw new Error("That domain is already on the map");
+      if(db.domains.filter(d=>d.created_by===id).length>=5)throw new Error("Each member can add up to 5 domains");
+      const row={id:"u"+crypto.randomUUID().replace(/-/g,"").slice(0,11),name:n,region:r,seed:false,created_by:id,created_at:now()};db.domains.push(row);write(db,"domains","INSERT",row);return row.id}
+  };
+}
+const API=HAS_SB?sbApi():demoApi();
+
+/* ---------- identity: an edit key in this browser, portable by a #key= link ---------- */
+let me=store.get("cxm-me");
+if(location.hash.startsWith("#key=")){const [id,t]=location.hash.slice(5).split(".");if(id&&t&&t.length>=32){me={id,token:t};store.set("cxm-me",me)}
+  history.replaceState(null,"",location.pathname+location.search)}
+const newToken=()=>{const b=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const editLink=()=>me?location.origin+location.pathname+"#key="+me.id+"."+me.token:"";
+
+/* ---------- state ---------- */
+const S=20,R3=Math.sqrt(3);
+let domains=[],members=[],N=12,doms=[],D={},full=null,vb=null,sel=null,hits=new Set(),hitDom=new Set();
+const mine=()=>me&&members.find(m=>m.id===me.id);
+const lvl=(m,id)=>{const v=m&&m.levels&&m.levels[id];return v&&v.l>=1&&v.l<=4?v.l|0:0};
+
+/* ---------- hex geometry ---------- */
+const px=(q,r)=>[S*R3*(q+r/2),S*1.5*r];
+const key=(q,r)=>q+","+r;
+const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+const ring=(q,r)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(-q-r));
+function toHex(x,y){let q=(R3/3*x-y/3)/S,r=(2/3*y)/S;let s=-q-r;let rq=Math.round(q),rr=Math.round(r),rs=Math.round(s);
+  const dq=Math.abs(rq-q),dr=Math.abs(rr-r),ds=Math.abs(rs-s);if(dq>dr&&dq>ds)rq=-rr-rs;else if(dr>ds)rr=-rq-rs;return [rq,rr]}
+const hexPath=(q,r,sc=0.94)=>{const [cx,cy]=px(q,r);let d="";for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);d+=(i?"L":"M")+(cx+S*sc*Math.cos(a)).toFixed(1)+" "+(cy+S*sc*Math.sin(a)).toFixed(1)}return d+"Z"};
+
+/* ---------- layout: patches grow one hex per member, deepest at the core ---------- */
+const ANG={visual:162,llm:90,software:18,venture:-54,fields:-126};
+function order(a,b){const sa=SEEDORDER[a.id],sb=SEEDORDER[b.id];if(sa!=null&&sb!=null)return sa-sb;if(sa!=null)return -1;if(sb!=null)return 1;return (a.created_at||"")<(b.created_at||"")?-1:1}
+function tryLayout(n,list){
+  const inMap=(q,r)=>ring(q,r)<=n,occ=new Map();
+  for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++)if(ring(q,r)<=2)occ.set(key(q,r),"middle");
+  const free=(q,r,id,strict)=>inMap(q,r)&&!occ.has(key(q,r))&&(!strict||DIRS.every(([a,b])=>{const o=occ.get(key(q+a,r+b));return !o||o===id}));
+  const f=Math.max(1,n/13),byR={};list.forEach(d=>(byR[d.region]=byR[d.region]||[]).push(d));
+  Object.entries(byR).forEach(([rid,ds])=>{const a0=ANG[rid];let row=0,slot=0;
+    ds.forEach(d=>{const cap=row+2;const inRow=Math.min(cap,ds.length-(ds.indexOf(d)-slot));const spread=16+5*row;
+      const a=(a0+(inRow>1?(slot/(inRow-1)-.5)*2*spread:0)+(row%2?spread/(cap):0))*Math.PI/180,R=(4.8+3.6*row)*f*S*R3;
+      d.seedXY=[Math.cos(a)*R,-Math.sin(a)*R];if(++slot>=cap){row++;slot=0}})});
+  for(const d of list){
+    let [sq,sr]=toHex(...d.seedXY);while(!inMap(sq,sr)){const [x,y]=px(sq,sr);[sq,sr]=toHex(x*.92,y*.92)}
+    const need=Math.max(3,d.at.length);d.hexes=[];
+    const bfs=[[sq,sr]],seen=new Set([key(sq,sr)]);let start=null;
+    while(bfs.length){const [q,r]=bfs.shift();if(free(q,r,d.id,true)){start=[q,r];break}for(const [a,b] of DIRS){const k=key(q+a,r+b);if(!seen.has(k)&&inMap(q+a,r+b)){seen.add(k);bfs.push([q+a,r+b])}}}
+    if(!start)return null;
+    const [ox,oy]=px(...start),front=[start],fs=new Set([key(...start)]);
+    const dist=h=>{const [x,y]=px(...h);return Math.hypot(x-ox,y-oy)+Math.atan2(y-oy,x-ox)*1e-3};
+    while(d.hexes.length<need&&front.length){front.sort((A,B)=>dist(A)-dist(B));const [q,r]=front.shift();
+      if(!free(q,r,d.id,true))continue;d.hexes.push([q,r]);occ.set(key(q,r),d.id);
+      for(const [a,b] of DIRS){const k=key(q+a,r+b);if(!fs.has(k)){fs.add(k);front.push([q+a,r+b])}}}
+    if(d.hexes.length<need)return null;
+    const pts=d.hexes.map(h=>px(...h));d.cx=pts.reduce((s,p)=>s+p[0],0)/pts.length;d.cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;
+  }
+  return occ;
+}
+let occ=null;
+function layout(){
+  const list=domains.filter(d=>REG[d.region]).slice().sort(order).map(d=>({...d,at:[]}));
+  const by=Object.fromEntries(list.map(d=>[d.id,d]));
+  members.forEach(m=>Object.keys(m.levels||{}).forEach(k=>{const l=lvl(m,k);if(l&&by[k])by[k].at.push({m,l})}));
+  list.forEach(d=>d.at.sort((a,b)=>b.l-a.l||a.m.name.localeCompare(b.m.name)));
+  const total=list.reduce((s,d)=>s+Math.max(3,d.at.length),0);
+  let n=12;while(3*n*(n+1)+1<3.2*total+60)n++;
+  for(;n<80;n++){const o=tryLayout(n,list);if(o){occ=o;break}}
+  N=n;doms=list;D=by;
+  const nf={x:-(N+4.5)*S*R3,y:-(N+2)*S*1.5,w:2*(N+4.5)*S*R3,h:2*(N+2)*S*1.5};
+  const wasFull=!full||!vb||Math.abs(vb.w-fitBox(full).w)<1;full=nf;if(wasFull)vb=fitBox(full);
+}
+function roads(){const pairs={};members.forEach(m=>{const ks=Object.keys(m.levels||{}).filter(k=>D[k]&&lvl(m,k)>=2).sort();
+  for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const k=ks[i]+"|"+ks[j];pairs[k]=(pairs[k]||0)+1}});
+  return Object.entries(pairs).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,12).map(([k,n])=>{const [a,b]=k.split("|");return {a,b,n}})}
+
+/* ---------- draw ---------- */
+const svg=$("#map");let showRoads=true;
+function lvStyle(d,l){const h=REG[d.region].hue;
+  if(l===1)return `fill:url(#h-${d.region});stroke:hsl(${h} var(--tss) var(--tsl))`;
+  if(l===2)return `fill:hsl(${h} var(--t2s) var(--t2l));stroke:hsl(${h} var(--tss) var(--tsl))`;
+  return `fill:hsl(${h} var(--t3s) var(--t3l));stroke:hsl(${h} var(--tss) var(--tsl))`}
+function draw(){
+  svg.textContent="";const defs=el("defs",{},svg);
+  SEED.regions.forEach(rg=>{const p=el("pattern",{id:"h-"+rg.id,width:6,height:6,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);
+    el("rect",{width:6,height:6,fill:"var(--paper)"},p);el("line",{x1:0,y1:0,x2:0,y2:6,style:`stroke:hsl(${rg.hue} var(--tss) var(--tsl));stroke-width:1.4`},p)});
+  const world=el("g",{},svg);
+  let fogD="",midD="";for(let q=-N;q<=N;q++)for(let r=-N;r<=N;r++){if(ring(q,r)>N)continue;const o=occ.get(key(q,r));if(!o)fogD+=hexPath(q,r);else if(o==="middle")midD+=hexPath(q,r)}
+  el("path",{d:fogD,fill:"none",style:"stroke:var(--fog);stroke-width:1;stroke-dasharray:2 3","vector-effect":"non-scaling-stroke"},world);
+  el("path",{d:midD,style:"fill:var(--paper2);stroke:var(--edge);stroke-width:1","vector-effect":"non-scaling-stroke"},world);
+  const gR=el("g",{id:"roads",style:showRoads?"":"display:none"},world);
+  const curve=(a,b,bend)=>{const mx=(a.cx+b.cx)/2,my=(a.cy+b.cy)/2,l=Math.hypot(mx,my)||1;return `M${a.cx.toFixed(1)} ${a.cy.toFixed(1)}Q${(mx+mx/l*bend).toFixed(1)} ${(my+my/l*bend).toFixed(1)} ${b.cx.toFixed(1)} ${b.cy.toFixed(1)}`};
+  roads().forEach(r=>el("path",{d:curve(D[r.a],D[r.b],40),fill:"none",style:`stroke:var(--ink2);stroke-width:${Math.min(4,1+r.n*.4).toFixed(1)};stroke-dasharray:6 4;opacity:.75`,"vector-effect":"non-scaling-stroke"},gR));
+  const my=me&&me.id;
+  doms.forEach(d=>{const g=el("g",{class:"dom"+(sel===d.id?" sel":""),tabindex:0,role:"button","data-id":d.id,"aria-label":d.name+", "+d.at.length+" member"+(d.at.length===1?"":"s")},world);
+    const h=REG[d.region].hue;
+    d.hexes.forEach((hx,i)=>{const a=d.at[i];
+      if(!a){el("path",{d:hexPath(...hx),class:"h",style:`fill:none;stroke:hsl(${h} var(--tss) var(--tsl));stroke-width:1;stroke-dasharray:2 3;opacity:.8`,"vector-effect":"non-scaling-stroke"},g);return}
+      const ismine=a.m.id===my,hit=hits.has(a.m.id)||hitDom.has(d.id);
+      const p=el("path",{d:hexPath(...hx),class:"h",style:lvStyle(d,a.l)+";stroke-width:1.2","vector-effect":"non-scaling-stroke"},g);
+      el("title",{},p).textContent=a.m.name+" · L"+a.l+" "+LV[a.l];
+      if(a.l>=4){const [x,y]=px(...hx);el("circle",{cx:x,cy:y,r:3,style:"fill:var(--ink);pointer-events:none"},g)}
+      if(ismine||hit)el("path",{d:hexPath(...hx,.8),style:`fill:none;stroke:${hit?"var(--accent)":"var(--ink)"};stroke-width:2;pointer-events:none`,"vector-effect":"non-scaling-stroke"},g)});
+  });
+  const gL=el("g",{id:"labels"},world);
+  SEED.regions.forEach(rg=>{const a=ANG[rg.id]*Math.PI/180,c=Math.cos(a),ux=c,uy=-Math.sin(a);
+    const reach=Math.max(6*S*R3,...doms.filter(d=>d.region===rg.id).flatMap(d=>d.hexes.map(h=>{const [x,y]=px(...h);return x*ux+y*uy})));const R=reach+S*1.6;
+    const st=`font-size:calc(11px*var(--inv));fill:hsl(${rg.hue} var(--tls) var(--tll))`;
+    el("text",{x:c*R,y:-Math.sin(a)*R,"text-anchor":c>.35?"start":c<-.35?"end":"middle",dy:Math.abs(c)<=.35?(uy<0?"-.2em":"1em"):".35em",class:"lbl rlbl rout",style:st},gL).textContent=rg.name;
+    const Ri=reach*.62;el("text",{x:c*Ri,y:-Math.sin(a)*Ri,"text-anchor":"middle",dy:".35em",class:"lbl rlbl rin",style:st},gL).textContent=rg.name});
+  const t1=el("text",{x:0,y:4,"text-anchor":"middle",class:"lbl",style:"font-size:calc(10.5px*var(--inv));fill:var(--ink2)"},gL);t1.textContent="The middle";
+  const t2=el("text",{x:0,y:20,"text-anchor":"middle",class:"lbl mono",style:"font-size:calc(9px*var(--inv));fill:var(--ink3)"},gL);t2.textContent="AI lights it for everyone";
+  doms.forEach(d=>{const t=el("text",{x:d.cx,y:d.cy,"text-anchor":"middle",class:"lbl dlbl",style:"font-size:calc(12px*var(--inv));font-weight:500"},gL);t.textContent=d.name;
+    const deep=d.at.length?d.at[0].l:0;const m=el("text",{x:d.cx,y:d.cy,dy:"1.35em","text-anchor":"middle",class:"lbl mono meta",style:"font-size:calc(9.5px*var(--inv));fill:var(--ink3)"},gL);
+    m.textContent=d.at.length?d.at.length+" · deepest L"+deep:"no one yet"});
+  lastK=0;apply();
+}
+let lastK=0;
+function declutter(){const items=[...svg.querySelectorAll("#labels text:not(.meta)")].filter(n=>getComputedStyle(n).display!=="none");const placed=[];
+  items.forEach(n=>{n.removeAttribute("transform");const b=n.getBBox();let dy=0;const hit=()=>placed.some(p=>b.x<p.x+p.width&&p.x<b.x+b.width&&b.y+dy<p.y+p.height&&p.y<b.y+dy+b.height);
+    for(let k=1;k<9&&hit();k++)dy=(k%2?1:-1)*Math.ceil(k/2)*(b.height+1);
+    if(dy){n.setAttribute("transform","translate(0 "+dy+")");const m=n.nextSibling;if(m&&m.classList&&m.classList.contains("meta"))m.setAttribute("transform","translate(0 "+dy+")")}
+    placed.push({x:b.x,y:b.y+dy,width:b.width,height:b.height})})}
+
+/* ---------- camera ---------- */
+function apply(){if(!vb)return;svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const r=svg.getBoundingClientRect();const k=Math.max(vb.w/r.width,vb.h/r.height);svg.style.setProperty("--inv",k.toFixed(3));svg.classList.toggle("far",k>.62);svg.classList.toggle("vfar",k>1.6);if(Math.abs(k-lastK)/(lastK||1)>.08){lastK=k;fitRegions();declutter()}}
+function fitRegions(){const wide=full&&vb.w>=full.w*.85,W=innerWidth;svg.querySelectorAll(".rout").forEach(t=>{t.style.display="";const i=t.nextSibling;i.style.display="";
+  if(!wide||svg.classList.contains("vfar"))return;const q=t.getBoundingClientRect();if(q.left<6||q.right>W-6){t.style.display="none";i.style.display="inline"}})}
+function freeArea(){const r=svg.getBoundingClientRect(),vis=e=>e&&!e.hidden&&e.getBoundingClientRect().height>0,small=innerWidth<=760;
+  const hd=$("#head"),tl=$("#tools"),pn=$("#panel");let top=Math.max(vis(hd)?hd.getBoundingClientRect().bottom:0,small&&vis(tl)?tl.getBoundingClientRect().bottom:0)+8;
+  let bottom=r.height-12,left=12,right=r.width-12;
+  if(vis(pn)){const q=pn.getBoundingClientRect();if(small)bottom=Math.min(bottom,q.top-8);else right=q.left-8}
+  if(bottom-top<120)top=Math.max(8,bottom-120);return {x:left,y:top,w:Math.max(80,right-left),h:Math.max(120,bottom-top)}}
+function fitBox(b){const r=svg.getBoundingClientRect(),A=freeArea();const k=Math.max(b.w/A.w,b.h/A.h);const cx=b.x+b.w/2,cy=b.y+b.h/2;return {x:cx-(A.x+A.w/2)*k,y:cy-(A.y+A.h/2)*k,w:r.width*k,h:r.height*k}}
+function fly(t){t=fitBox(t);if(reduce){vb=t;apply();return}const s={...vb},t0=performance.now();
+  const step=n=>{const k=Math.min(1,(n-t0)/500),e=1-Math.pow(1-k,3);for(const p of ["x","y","w","h"])vb[p]=s[p]+(t[p]-s[p])*e;apply();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function flyTo(d){const xs=d.hexes.map(h=>px(...h));const pad=S*3;const x0=Math.min(...xs.map(p=>p[0]))-pad,x1=Math.max(...xs.map(p=>p[0]))+pad,y0=Math.min(...xs.map(p=>p[1]))-pad,y1=Math.max(...xs.map(p=>p[1]))+pad;
+  const w=Math.max(x1-x0,S*16),h=Math.max(y1-y0,S*12);fly({x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h})}
+function zoomAt(f,cx,cy){const r=svg.getBoundingClientRect();const mx=vb.x+(cx-r.left)/r.width*vb.w,my=vb.y+(cy-r.top)/r.height*vb.h;
+  const nw=Math.min(full.w*2.2,Math.max(full.w/9,vb.w*f));const nh=vb.h*nw/vb.w;vb.x=mx-(mx-vb.x)*nw/vb.w;vb.y=my-(my-vb.y)*nh/vb.h;vb.w=nw;vb.h=nh;apply()}
+svg.addEventListener("wheel",e=>{e.preventDefault();zoomAt(Math.exp(e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+const ptrs=new Map();let moved=0,pinch0=null,downEl=null;
+svg.addEventListener("pointerdown",e=>{downEl=e.target;svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add("drag");if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+svg.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0){zoomAt(pinch0/d,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch0=d}moved+=5;return}
+  const r=svg.getBoundingClientRect();vb.x-=dx/r.width*vb.w;vb.y-=dy/r.height*vb.h;moved+=Math.abs(dx)+Math.abs(dy);apply()});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;if(!ptrs.size)svg.classList.remove("drag")};
+svg.addEventListener("pointerup",e=>{const was=moved;up(e);if(was<6&&downEl){const g=downEl.closest(".dom");downEl=null;if(g)openDomain(g.dataset.id)}});
+svg.addEventListener("pointercancel",up);
+svg.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const g=e.target.closest(".dom");if(g){e.preventDefault();openDomain(g.dataset.id)}}});
+function placeTools(){const t=$("#tools");t.style.top=innerWidth<=760?Math.round($("#head").getBoundingClientRect().bottom+8)+"px":""}
+addEventListener("resize",()=>{placeTools();apply()});
+addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))return;if(e.key==="Escape")closePanel();if(e.key==="0")fly(full);if(e.key==="+"||e.key==="=")zoomAt(.75,innerWidth/2,innerHeight/2);if(e.key==="-")zoomAt(1.33,innerWidth/2,innerHeight/2)});
+$("#bIn").onclick=()=>zoomAt(.75,innerWidth/2,innerHeight/2);
+$("#bOut").onclick=()=>zoomAt(1.33,innerWidth/2,innerHeight/2);
+$("#bFit").onclick=()=>fly(full);
+$("#bRoads").onclick=e=>{showRoads=!showRoads;e.currentTarget.setAttribute("aria-pressed",showRoads);const g=$("#roads");if(g)g.style.display=showRoads?"":"none"};
+
+/* ---------- legend ---------- */
+{let h='<div class="micro">Depth, self-rated</div>';
+ for(let l=1;l<=4;l++){const st=l===1?"fill:url(#lg-h);stroke:var(--ink2)":l===2?"fill:var(--paper2);stroke:var(--ink2)":"fill:var(--edge);stroke:var(--ink2)";
+  h+=`<div class="row"><svg viewBox="-10 -10 20 20"><defs><pattern id="lg-h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" style="stroke:var(--ink2)"/></pattern></defs><path d="M0-9 7.8-4.5 7.8 4.5 0 9-7.8 4.5-7.8-4.5Z" style="${st}"/>${l===4?'<circle r="2.4" style="fill:var(--ink)"/>':""}</svg>L${l} · ${LV[l]}</div>`}
+ h+=`<div class="row"><svg viewBox="-10 -10 20 20"><path d="M0-9 7.8-4.5 7.8 4.5 0 9-7.8 4.5-7.8-4.5Z" style="fill:none;stroke:var(--edge);stroke-dasharray:2 2"/></svg>No one yet</div>`;
+ h+=`<div class="row"><svg viewBox="-10 -10 20 20"><path d="M0-9 7.8-4.5 7.8 4.5 0 9-7.8 4.5-7.8-4.5Z" style="fill:var(--paper2);stroke:var(--ink2)"/><path d="M0-6.5 5.6-3.2 5.6 3.2 0 6.5-5.6 3.2-5.6-3.2Z" style="fill:none;stroke:var(--ink);stroke-width:2"/></svg>You</div>`;
+ h+=`<div class="row"><svg viewBox="0 0 20 20"><path d="M2 14 Q10 4 18 10" style="fill:none;stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:4 3"/></svg>Road: members at L2+ in both</div>`;
+ $("#legend").innerHTML=h}
+
+/* ---------- panels ---------- */
+const panel=$("#panel");
+function openPanel(html){panel.innerHTML=`<button class="x" type="button" aria-label="Close">×</button>`+html;panel.hidden=false;panel.querySelector(".x").onclick=closePanel;panel.scrollTop=0;bindPeople()}
+function closePanel(){const was=!panel.hidden;panel.hidden=true;panel.dataset.view="";sel=null;if(hits.size||hitDom.size){hits.clear();hitDom.clear()}draw();if(was)fly(full)}
+function bindPeople(){panel.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>openMember(b.dataset.m));panel.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>openDomain(b.dataset.d))}
+const safeUrl=u=>/^https:\/\/[^\s<>"']+$/.test(u)?u:null;
+const proofHtml=p=>(p||[]).map(safeUrl).filter(Boolean).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(u.replace(/^https:\/\//,"").slice(0,60))}</a>`).join(" · ");
+function hexBar(n,l,d){if(!n)return "";const st=lvStyle(d,l);let s="";for(let i=0;i<Math.min(n,40);i++){const x=6+i*11;s+=`<path d="M${x} 1 ${x+4.8} 3.5 ${x+4.8} 8.5 ${x} 11 ${x-4.8} 8.5 ${x-4.8} 3.5Z" style="${st}"/>`}
+  return `<svg viewBox="0 0 ${Math.max(40,Math.min(n,40)*11+2)} 12" preserveAspectRatio="xMinYMid meet" style="width:${Math.min(n,40)*11+2}px;max-width:100%">${s}</svg>`}
+
+function openDomain(id,quiet){const d=D[id];if(!d)return;sel=id;panel.dataset.view="d:"+id;draw();if(!quiet)flyTo(d);
+  const rg=REG[d.region],src=domains.find(x=>x.id===id),you=mine(),yl=lvl(you,id);
+  let h=`<div><div class="micro">${esc(rg.name)} · ${d.at.length} member${d.at.length===1?"":"s"}</div><h2>${esc(d.name)}</h2>${src&&!src.seed?'<p class="note" style="margin-top:4px">Added by a member</p>':""}</div>`;
+  h+=`<section><h3>Depth across the cohort</h3>${d.at.length?`<div class="dist">${[4,3,2,1].map(l=>{const n=d.at.filter(a=>a.l===l).length;return `<b class="mono">L${l}</b><span>${hexBar(n,l,d)||'<span class="note">—</span>'}</span><span class="mono num">${n}</span>`}).join("")}</div>`:'<p class="note">No one has placed themselves here yet.</p>'}</section>`;
+  h+=`<section><h3>Your level here</h3>${you?`<div class="lv" id="quick">${[0,1,2,3,4].map(l=>`<button type="button" data-l="${l}" aria-pressed="${yl===l}" title="${esc(LV[l])}">${l?"L"+l:"–"}</button>`).join("")}</div><p class="note" style="margin-top:6px">${yl?"L"+yl+" · "+esc(LV[yl])+": "+esc(TEST[yl]):"Not on this domain. Pick a level to add it."}</p><p class="err" id="qerr"></p>`:`<p class="note" style="margin-bottom:8px">Add yourself to the map to place a hex here.</p><button class="btn" type="button" id="goMe">Add yourself</button>`}</section>`;
+  if(d.at.length)h+=`<section><h3>Who to ask</h3>${d.at.map(a=>{const v=a.m.levels[id]||{};return `<div class="who${a.m.id===(me&&me.id)?" me":""}${hits.has(a.m.id)?" hit":""}"><div class="top"><button class="link" type="button" data-m="${esc(a.m.id)}">${esc(a.m.name)}</button><span class="pill">L${a.l} · ${esc(LV[a.l])}</span></div>${a.m.handle?`<div class="note">${esc(a.m.handle)}</div>`:""}${(v.s||[]).length?`<div>${v.s.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>`:""}${(v.p||[]).length?`<div class="proof">${proofHtml(v.p)}</div>`:""}</div>`}).join("")}</section>`;
+  const rs=roads().filter(r=>r.a===id||r.b===id);
+  if(rs.length)h+=`<section><h3>Roads from here</h3>${rs.map(r=>{const o=D[r.a===id?r.b:r.a];return `<div class="qrow" style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><button class="link" type="button" data-d="${esc(o.id)}">${esc(o.name)}</button><span class="note mono">${r.n} at L2+ in both</span></div>`}).join("")}</section>`;
+  openPanel(h);
+  const g=$("#goMe");if(g)g.onclick=()=>openEditor(id);
+  panel.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>quickSet(id,+b.dataset.l));
+}
+let qT=null;
+function quickSet(id,l){const you=mine();if(!you)return;const lv={...you.levels};if(l)lv[id]={...(lv[id]||{s:[],p:[]}),l};else delete lv[id];
+  you.levels=lv;layout();openDomain(id,true);clearTimeout(qT);qT=setTimeout(async()=>{try{await API.update(me.id,me.token,you.name,you.handle,lv)}catch(e){const q=$("#qerr");if(q)q.textContent=e.message;toast(e.message);refresh()}},350)}
+
+function openMember(mid){const m=members.find(x=>x.id===mid);if(!m)return;sel=null;panel.dataset.view="m:"+mid;draw();
+  const ks=Object.keys(m.levels||{}).filter(k=>D[k]&&lvl(m,k)).sort((a,b)=>lvl(m,b)-lvl(m,a)||D[a].name.localeCompare(D[b].name));
+  let h=`<div><div class="micro">Member · ${ks.length} domain${ks.length===1?"":"s"}</div><h2>${esc(m.name)}</h2>${m.handle?`<p class="note" style="margin-top:4px">${esc(m.handle)}</p>`:""}</div>`;
+  h+=`<section><h3>Explored</h3>${ks.length?ks.map(k=>{const v=m.levels[k];return `<div class="who"><div class="top"><button class="link" type="button" data-d="${esc(k)}">${esc(D[k].name)}</button><span class="pill">L${v.l} · ${esc(LV[v.l])}</span></div>${(v.s||[]).length?`<div>${v.s.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>`:""}${(v.p||[]).length?`<div class="proof">${proofHtml(v.p)}</div>`:""}</div>`}).join(""):'<p class="note">No domains set yet.</p>'}</section>`;
+  if(me&&me.id===mid)h+=`<section><button class="btn" type="button" id="goMe">Edit your entry</button></section>`;
+  openPanel(h);const g=$("#goMe");if(g)g.onclick=()=>openEditor();
+  hits=new Set([mid]);hitDom.clear();draw();
+}
+
+function openFind(q=""){sel=null;panel.dataset.view="f";
+  let h=`<div><div class="micro">${members.length} member${members.length===1?"":"s"} · ${domains.length} domains</div><h2>Find people</h2></div><section class="field"><label for="find">A name, a skill or a domain</label><input id="find" type="search" autocomplete="off" value="${esc(q)}"></section><section id="fres"></section>`;
+  openPanel(h);const inp=$("#find");inp.oninput=()=>findRun(inp.value);findRun(q);if(innerWidth>760)inp.focus()}
+function findRun(q){const s=q.trim().toLowerCase();hits.clear();hitDom.clear();let h="";
+  if(!s){const all=members.slice().sort((a,b)=>a.name.localeCompare(b.name));
+    h=`<h3>Everyone, A to Z</h3>${all.length?all.map(m=>`<div class="who"><div class="top"><button class="link" type="button" data-m="${esc(m.id)}">${esc(m.name)}</button><span class="note mono">${Object.keys(m.levels||{}).filter(k=>D[k]&&lvl(m,k)).length} domains</span></div></div>`).join(""):'<p class="note">No one has joined yet. Be the first: Add yourself.</p>'}`}
+  else{const ds=doms.filter(d=>d.name.toLowerCase().includes(s));ds.forEach(d=>hitDom.add(d.id));
+    const ps=[];members.forEach(m=>{const why=[];if(m.name.toLowerCase().includes(s)||(m.handle||"").toLowerCase().includes(s))why.push("name");
+      Object.entries(m.levels||{}).forEach(([k,v])=>{if(!D[k]||!lvl(m,k))return;(v.s||[]).forEach(x=>{if(x.toLowerCase().includes(s))why.push(x+" in "+D[k].name)})});
+      if(why.length){ps.push({m,why});hits.add(m.id)}});
+    h=`${ds.length?`<h3>Domains</h3>${ds.map(d=>`<div class="who"><div class="top"><button class="link" type="button" data-d="${esc(d.id)}">${esc(d.name)}</button><span class="note mono">${d.at.length}</span></div></div>`).join("")}`:""}
+      <h3 style="margin-top:${ds.length?10:0}px">People</h3>${ps.length?ps.map(p=>`<div class="who"><div class="top"><button class="link" type="button" data-m="${esc(p.m.id)}">${esc(p.m.name)}</button></div><div class="note">${esc(p.why.filter(w=>w!=="name").slice(0,4).join(" · ")||"name match")}</div></div>`).join(""):'<p class="note">No one matches yet.</p>'}
+      <p class="note" style="margin-top:8px">Matches are outlined in the accent on the map.</p>`}
+  $("#fres").innerHTML=h;bindPeople();draw()}
+
+/* ---------- editor: add yourself, or edit your entry ---------- */
+function openEditor(focusId){sel=null;panel.dataset.view="e";draw();const you=mine();
+  const draft={name:you?you.name:"",handle:you?you.handle:"",levels:JSON.parse(JSON.stringify(you?you.levels:{}))};
+  if(focusId&&!draft.levels[focusId])draft.levels[focusId]={l:1,s:[],p:[]};
+  const row=d=>{const v=draft.levels[d.id],l=v?v.l:0;return `<div class="drow" data-id="${esc(d.id)}"><span>${esc(d.name)}</span><div class="lv">${[0,1,2,3,4].map(x=>`<button type="button" data-l="${x}" aria-pressed="${l===x}" aria-label="${esc(d.name)}: ${x?"L"+x+" "+LV[x]:"not explored"}">${x?"L"+x:"–"}</button>`).join("")}</div>${l?`<div class="more"><div class="field"><label>Skills or tools, comma separated</label><input data-f="s" maxlength="500" value="${esc((v.s||[]).join(", "))}" placeholder="e.g. SDXL, ControlNet"></div><div class="field"><label>Proof links, one per line (https://, up to 3)</label><textarea data-f="p" maxlength="620">${esc((v.p||[]).join("\n"))}</textarea></div></div>`:""}</div>`};
+  const render=()=>{
+    let h=`<div><div class="micro">${you?"Your entry":"Join the map"}</div><h2>${you?"Edit your entry":"Add yourself"}</h2></div>
+    <section style="display:grid;gap:10px"><div class="field"><label for="fName">Name</label><input id="fName" maxlength="60" autocomplete="name" value="${esc(draft.name)}"></div>
+    <div class="field"><label for="fHandle">Contact handle (LinkedIn, X, Discord)</label><input id="fHandle" maxlength="80" value="${esc(draft.handle)}"><span class="note">Anyone with the link can see this.</span></div></section>
+    <section><h3>The scale</h3><div class="scale">${[1,2,3,4].map(l=>`<b>L${l}</b><span>${esc(LV[l])}: ${esc(TEST[l])}</span>`).join("")}</div></section>
+    <section><h3>Your levels</h3>${SEED.regions.map(rg=>{const ds=doms.filter(d=>d.region===rg.id);return ds.length?`<div class="rgh" style="color:hsl(${rg.hue} var(--tls) var(--tll))">${esc(rg.name)}</div>${ds.map(row).join("")}`:""}).join("")}</section>
+    <section class="actions"><button class="btn" type="button" id="fSave">${you?"Save changes":"Add me to the map"}</button><span class="err" id="fErr"></span></section>`;
+    if(you){h+=`<section><h3>Add a domain</h3><div style="display:grid;gap:6px"><div class="field"><label for="nName">Domain name</label><input id="nName" maxlength="48"></div><div class="field"><label for="nReg">Region</label><select id="nReg">${SEED.regions.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("")}</select></div><div class="actions"><button class="btn quiet" type="button" id="nAdd">Add domain</button><span class="err" id="nErr"></span></div><p class="note">Check Find people first; it may already be on the map. Up to 5 per member.</p></div></section>
+      <section><h3>Your edit link</h3><p class="note" style="margin-bottom:8px">This link is the key to your entry. Keep it private. Open it on another device to edit from there.</p><button class="btn quiet" type="button" id="fCopy">Copy edit link</button></section>
+      <section><button class="btn danger" type="button" id="fDel">Remove me from the map</button></section>`}
+    else h+=`<section><p class="note">Adding yourself saves an edit key in this browser. You'll get a private link to edit from other devices.</p></section>`;
+    const st=panel.scrollTop;openPanel(h);panel.scrollTop=st;bind()};
+  const pull=()=>{draft.name=$("#fName").value;draft.handle=$("#fHandle").value;panel.querySelectorAll(".drow").forEach(r=>{const v=draft.levels[r.dataset.id];if(!v)return;
+    const s=r.querySelector('[data-f="s"]'),p=r.querySelector('[data-f="p"]');if(s)v.s=s.value.split(",").map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);if(p)v.p=p.value.split(/\s+/).map(x=>x.trim()).filter(Boolean)})};
+  const bind=()=>{
+    panel.querySelectorAll(".drow .lv button").forEach(b=>b.onclick=()=>{pull();const id=b.closest(".drow").dataset.id,l=+b.dataset.l;if(l)draft.levels[id]={s:[],p:[],...(draft.levels[id]||{}),l};else delete draft.levels[id];render();const r=panel.querySelector(`.drow[data-id="${CSS.escape(id)}"] .lv button[data-l="${l}"]`);if(r)r.focus()});
+    $("#fSave").onclick=async()=>{pull();const err=$("#fErr");err.textContent="";
+      const bad=validate(draft);if(bad){err.textContent=bad;return}
+      $("#fSave").disabled=true;
+      try{if(you){await API.update(me.id,me.token,draft.name,draft.handle,draft.levels);const m=mine();Object.assign(m,{name:draft.name.trim(),handle:draft.handle.trim(),levels:draft.levels});toast("Saved. Everyone sees it now.")}
+        else{const t=newToken();const id=await API.create(t,draft.name,draft.handle,draft.levels);me={id,token:t};store.set("cxm-me",me);
+          if(!members.some(m=>m.id===id))members.push({id,name:draft.name.trim(),handle:draft.handle.trim(),levels:draft.levels,created_at:new Date().toISOString()});setMeBtn();toast("You're on the map.")}
+        layout();draw();openEditor()}catch(e){err.textContent=e.message;$("#fSave").disabled=false}};
+    const nA=$("#nAdd");if(nA)nA.onclick=async()=>{const e2=$("#nErr");e2.textContent="";const n=$("#nName").value.trim(),r=$("#nReg").value;if(n.length<2){e2.textContent="Give the domain a name";return}
+      if(domains.some(d=>d.name.toLowerCase()===n.toLowerCase())){e2.textContent="That domain is already on the map";return}
+      nA.disabled=true;try{pull();const id=await API.addDomain(me.id,me.token,n,r);if(!domains.some(d=>d.id===id))domains.push({id,name:n,region:r,seed:false,created_by:me.id,created_at:new Date().toISOString()});
+        draft.levels[id]={l:1,s:[],p:[]};layout();draw();render();toast("Domain added. Set your level on it, then save.")}catch(x){e2.textContent=x.message;nA.disabled=false}};
+    const c=$("#fCopy");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(editLink());toast("Edit link copied. Keep it private.")}catch(e){prompt("Copy your private edit link:",editLink())}};
+    const del=$("#fDel");if(del)del.onclick=async()=>{if(!confirm("Remove your entry from the map? Your hexes disappear for everyone."))return;
+      try{await API.remove(me.id,me.token);members=members.filter(m=>m.id!==me.id);me=null;store.set("cxm-me",null);setMeBtn();layout();closePanel();toast("Your entry is removed.")}catch(e){$("#fErr").textContent=e.message}};
+  };
+  render();
+  if(focusId){const r=panel.querySelector(`.drow[data-id="${CSS.escape(focusId)}"]`);if(r)r.scrollIntoView({block:"center"})}
+  else if(!you&&innerWidth>760)$("#fName").focus();
+}
+function validate(d){const n=d.name.replace(/\s+/g," ").trim();if(!n)return "Add your name";if(n.length>60)return "Name is over 60 characters";if(/[<>]/.test(n+d.handle))return "Names and handles can't contain < or >";
+  for(const [k,v] of Object.entries(d.levels)){const nm=D[k]?D[k].name:k;if((v.s||[]).length>12)return nm+": at most 12 skills";if((v.s||[]).some(s=>s.length>40))return nm+": each skill up to 40 characters";if(/[<>]/.test((v.s||[]).join("")))return nm+": skills can't contain < or >";
+    if((v.p||[]).length>3)return nm+": at most 3 proof links";if((v.p||[]).some(p=>!safeUrl(p)||p.length>200))return nm+": proof links must start with https://"}
+  return null}
+
+/* ---------- live sync ---------- */
+let redrawQ=false;
+function schedule(){if(redrawQ)return;redrawQ=true;requestAnimationFrame(()=>{redrawQ=false;layout();draw();const v=panel.dataset.view||"";
+  if(v.startsWith("d:"))openDomainQuiet(v.slice(2));else if(v.startsWith("m:"))openMemberQuiet(v.slice(2));else if(v==="f"){const i=$("#find");if(i)findRun(i.value)}updateLive()})}
+function openDomainQuiet(id){const st=panel.scrollTop;openDomain(id,true);panel.scrollTop=st}
+function openMemberQuiet(id){const st=panel.scrollTop;openMember(id);panel.scrollTop=st}
+function onChange(table,type,row,old){
+  if(table==="members"){if(type==="DELETE"){members=members.filter(m=>m.id!==(old&&old.id))}else if(row){const i=members.findIndex(m=>m.id===row.id);if(i>=0)members[i]=row;else members.push(row)}}
+  if(table==="domains"){if(type==="DELETE"){domains=domains.filter(d=>d.id!==(old&&old.id))}else if(row){const i=domains.findIndex(d=>d.id===row.id);if(i>=0)domains[i]=row;else domains.push(row)}}
+  if(panel.dataset.view==="e"){layout();draw();updateLive();return}
+  schedule()}
+let liveS="wait";
+function updateLive(s){requestAnimationFrame(placeTools);if(s)liveS=s;const L=$("#live");L.dataset.s=liveS;const c=members.length+" member"+(members.length===1?"":"s")+" · "+domains.length+" domains";
+  L.querySelector("span").textContent=(liveS==="live"?"Live · ":liveS==="demo"?"Demo, this browser only · ":liveS==="retry"?"Reconnecting · ":liveS==="off"?"Offline · ":"Connecting · ")+c}
+async function refresh(){try{const r=await API.load();domains=r.domains;members=r.members;if(panel.dataset.view==="e"||panel.hidden){layout();draw();updateLive()}else schedule();return true}catch(e){updateLive("off");toast("Can't reach the map's server. Showing what loaded last.");return false}}
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&API.mode==="live")refresh()});
+let toastT=null;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
+function setMeBtn(){const b=$("#bMe");b.querySelector(".w").textContent=mine()||me?"Your entry":"Add yourself";b.querySelector("svg").innerHTML=mine()||me?'<circle cx="8" cy="6" r="2.5"/><path d="M3 14c1-3 3-4 5-4s4 1 5 4"/>':'<path d="M8 3v10M3 8h10"/>'}
+$("#bMe").onclick=()=>openEditor();
+$("#bFind").onclick=()=>openFind();
+
+/* ---------- boot ---------- */
+domains=SEED.domains.map(d=>({id:d.id,name:d.name,region:d.region,seed:true}));layout();draw();
+(async()=>{const ok=await refresh();if(me&&ok&&!mine()&&API.mode==="live"){/* key for an entry that no longer exists */me=null;store.set("cxm-me",null)}
+  setMeBtn();API.subscribe(onChange,st=>{updateLive(st);if(st==="live")refresh()});/* catch rows written between load and (re)subscribe */if(API.mode==="demo")updateLive("demo")})();
+if(!store.get("cxm-seen"))$("#intro").hidden=false;
+$("#introOk").onclick=()=>{$("#intro").hidden=true;store.set("cxm-seen",1)};
+})();
+</script>
+</body>
+</html>

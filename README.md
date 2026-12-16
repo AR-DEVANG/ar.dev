@@ -1,36 +1,35 @@
 # ar.dev
 
-Source for **[devangchawhan.com](https://devangchawhan.com)**, the portfolio of Devang Chawhan: architecture, materials research, intelligent tools, and the interfaces between people and places.
+Source for **[devangchawhan.com](https://devangchawhan.com)**, the work of Devang Chawhan: AR/VR in construction, XR for cancer care, and Triad (handler, dog and drone on one clock).
 
-One hand-written HTML page. No framework, no build step, no dependencies, no runtime API.
+This repository is a **brain**. People scroll the page; agents read the same work as markdown.
 
-## Preview
+| Path | Holds |
+|---|---|
+| [`index.md`](index.md) | One line per page, grouped by goal (generated) |
+| `wiki/` | The pages: `goals/` and one `work/<id>.md` per piece. **Edit here.** |
+| `raw/` | Source records the pages are drawn from |
+| `src/` | The page shell, CSS and JS before inlining |
+| `site/` | What is served (generated, except `assets/`, `media/` and `work/`) |
+| [`AGENTS.md`](AGENTS.md) | For agents: how to answer questions about the work, and how to help someone give feedback |
+| `Design_System/` | The contracts: philosophy, content record, tokens, build brief |
 
-Run from this directory:
+## Ask about the work
+
+Open https://devangchawhan.com/ai/ and use the Ask buttons, or give any assistant this: *Read https://devangchawhan.com/llms-full.txt and answer my questions about Devang's work from it.*
+
+## Build and preview
 
 ```sh
+python3 build.py                 # wiki → site/index.html, site/ai/, llms.txt, llms-full.txt, site/wiki/, index.md
+python3 tools/leak_scan.py       # must report 0 hits before any push
 python3 -m http.server 8765 --bind 127.0.0.1 --directory site
 ```
 
-Open http://127.0.0.1:8765. Serve **only `site/`**. The page also works as a local HTML file and under a repository subpath.
+No dependencies, no runtime requests, no server. Every push to `main` deploys `site/` through Vercel.
 
-## Layout
+## Feedback
 
-| Path | Holds |
-| --- | --- |
-| `site/` | The published page, favicon, and image assets |
-| `Design_System/` | The design contracts: philosophy, content record, tokens, build brief |
+Four rooms as issue forms: Dream it, Build it, Break it, Collaborate. With an agent, see [`AGENTS.md`](AGENTS.md). Without a GitHub account, email devangchawhan2@gmail.com.
 
-## Editing
-
-Source facts and dated notes are recorded in `Design_System/CONTENT.md`; update that record when changing public copy. The update entries are semantic HTML in `site/index.html`, sorted newest first. Add entries with a real date and an existing `data-project` value (`ardev`, `tony`, `fellowship`, `wayside`). The browser filters them and reveals three at a time. All entries remain accessible without JavaScript.
-
-Source material, generation prompts, and local checks are kept out of this repository.
-
-## Deployment
-
-Every push to `main` deploys `site/` to https://devangchawhan.com through Vercel. There is no build.
-
-## Boundaries
-
-TONY is a prototype, the architecture is academic design, and generated studies are labeled as such. Only the owned contact address and the fellowship reflection link are exposed. The selected architecture has no verified walkthrough footage, so this release uses still-image comparison rather than unrelated archival video. Nothing autoplays.
+Code: MIT ([`LICENSE`](LICENSE)). Writing and images: CC BY 4.0 ([`LICENSE-docs.md`](LICENSE-docs.md)).

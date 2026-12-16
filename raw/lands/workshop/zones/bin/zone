@@ -1,0 +1,481 @@
+#!/usr/bin/env python3
+"""zone - provenance colour for macOS files and folders.
+
+  Purple / Manual - yours. You wrote it.
+  Cream  / AI     - machine output, unread. This is the review queue.
+  Blue   / Joint  - you and a model both worked it.
+
+Cream promotes to Blue the moment you touch a file. That is the whole point:
+the review queue empties itself as a side effect of working, not as a chore.
+
+Stdlib only. No pip, no brew, nothing to rot.
+"""
+from __future__ import annotations
+import argparse, colorsys, os, plistlib, struct, subprocess, sys, tempfile, zlib
+from pathlib import Path
+
+ICON_DIR = Path.home() / ".local/share/zone/icons"
+GENERIC = Path("/System/Library/CoreServices/CoreTypes.bundle"
+               "/Contents/Resources/GenericFolderIcon.icns")
+TAGS_XATTR = "com.apple.metadata:_kMDItemUserTags"
+STAMP_XATTR = "com.devang.zone.stamp"
+
+# Finder tag colour index: 0 none 1 gray 2 green 3 purple 4 blue 5 yellow 6 red 7 orange
+# tint = (target hue deg, saturation mult, value mult, value add)
+ZONES = {
+    "manual": {"tag": "Manual", "color": 3, "swatch": "Purple",
+               "tint": (282.0, 1.10, 0.97, 0.00)},
+    "ai":     {"tag": "AI",     "color": 1, "swatch": "Cream",
+               "tint": (40.0, 0.30, 1.05, 0.07)},
+    "joint":  {"tag": "Joint",  "color": 4, "swatch": "Blue",
+               "tint": (208.0, 1.05, 1.00, 0.00)},
+}
+ALL_TAGS = {z["tag"] for z in ZONES.values()}
+PRUNE = {".git", "node_modules", "Library", ".venv", "venv", "__pycache__",
+         ".obsidian", "dist", "build", ".next", ".cache"}
+
+
+# ---------- PNG (8-bit RGBA, non-interlaced) ----------
+
+def _unfilter(raw: bytes, w: int, h: int) -> bytearray:
+    bpp, stride = 4, w * 4
+    out = bytearray(h * stride)
+    prev = bytearray(stride)
+    pos = 0
+    for y in range(h):
+        ft = raw[pos]; pos += 1
+        line = bytearray(raw[pos:pos + stride]); pos += stride
+        if ft == 1:
+            for x in range(bpp, stride):
+                line[x] = (line[x] + line[x - bpp]) & 255
+        elif ft == 2:
+            for x in range(stride):
+                line[x] = (line[x] + prev[x]) & 255
+        elif ft == 3:
+            for x in range(bpp):
+                line[x] = (line[x] + (prev[x] >> 1)) & 255
+            for x in range(bpp, stride):
+                line[x] = (line[x] + ((line[x - bpp] + prev[x]) >> 1)) & 255
+        elif ft == 4:
+            for x in range(bpp):
+                line[x] = (line[x] + prev[x]) & 255
+            for x in range(bpp, stride):
+                a, b, c = line[x - bpp], prev[x], prev[x - bpp]
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                line[x] = (line[x] + pr) & 255
+        out[y * stride:(y + 1) * stride] = line
+        prev = line
+    return out
+
+
+def png_load(path: Path):
+    d = path.read_bytes()
+    if d[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError(f"{path.name}: not a PNG")
+    idat, hdr, i = bytearray(), None, 8
+    while i < len(d):
+        ln = struct.unpack(">I", d[i:i + 4])[0]
+        typ, body = d[i + 4:i + 8], d[i + 8:i + 8 + ln]
+        if typ == b"IHDR":
+            hdr = body
+        elif typ == b"IDAT":
+            idat += body
+        i += 12 + ln
+    w, h, bd, ct, _, _, il = struct.unpack(">IIBBBBB", hdr)
+    if (bd, ct, il) != (8, 6, 0):
+        raise ValueError(f"{path.name}: need 8-bit RGBA non-interlaced")
+    return w, h, _unfilter(zlib.decompress(bytes(idat)), w, h)
+
+
+def png_save(path: Path, w: int, h: int, pix: bytearray) -> None:
+    stride = w * 4
+    raw = bytearray()
+    for y in range(h):
+        raw.append(0)
+        raw += pix[y * stride:(y + 1) * stride]
+
+    def chunk(t: bytes, b: bytes) -> bytes:
+        return (struct.pack(">I", len(b)) + t + b
+                + struct.pack(">I", zlib.crc32(t + b) & 0xffffffff))
+
+    path.write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+        + chunk(b"IEND", b""))
+
+
+def recolor(pix: bytearray, tint) -> bytearray:
+    hue, smul, vmul, vadd = tint
+    ht = hue / 360.0
+    to_hsv, to_rgb = colorsys.rgb_to_hsv, colorsys.hsv_to_rgb
+    out = bytearray(pix)
+    for i in range(0, len(out), 4):
+        if not out[i + 3]:
+            continue
+        _, s, v = to_hsv(out[i] / 255, out[i + 1] / 255, out[i + 2] / 255)
+        r, g, b = to_rgb(ht, min(1.0, s * smul), min(1.0, v * vmul + vadd))
+        out[i] = int(r * 255 + 0.5)
+        out[i + 1] = int(g * 255 + 0.5)
+        out[i + 2] = int(b * 255 + 0.5)
+    return out
+
+
+def build_icns(zone: str) -> Path:
+    ICON_DIR.mkdir(parents=True, exist_ok=True)
+    dest = ICON_DIR / f"zone-{zone}.icns"
+    with tempfile.TemporaryDirectory() as td:
+        iconset = Path(td) / "z.iconset"
+        subprocess.run(["iconutil", "-c", "iconset", str(GENERIC),
+                        "-o", str(iconset)], check=True)
+        for png in sorted(iconset.glob("*.png")):
+            w, h, pix = png_load(png)
+            png_save(png, w, h, recolor(pix, ZONES[zone]["tint"]))
+        subprocess.run(["iconutil", "-c", "icns", str(iconset),
+                        "-o", str(dest)], check=True)
+    return dest
+
+
+_APPLY = '''
+use framework "Foundation"
+use framework "AppKit"
+on run argv
+  set targetPath to item 2 of argv
+  if item 1 of argv is "CLEAR" then
+    set ok to (current application's NSWorkspace's sharedWorkspace()'s ¬
+      setIcon:(missing value) forFile:targetPath options:0)
+  else
+    set img to current application's NSImage's alloc()'s ¬
+      initWithContentsOfFile:(item 1 of argv)
+    if img is missing value then return "ERR:image-load"
+    set ok to (current application's NSWorkspace's sharedWorkspace()'s ¬
+      setIcon:img forFile:targetPath options:0)
+  end if
+  if ok then return "OK"
+  return "ERR:setIcon-refused"
+end run
+'''
+
+
+def set_icon(icns, target: Path) -> str:
+    r = subprocess.run(["osascript", "-", str(icns), str(target.resolve())],
+                       input=_APPLY, capture_output=True, text=True)
+    return (r.stdout or r.stderr).strip() or "ERR:no-output"
+
+
+# ---------- Finder tags ----------
+
+def read_tags(p: Path):
+    r = subprocess.run(["xattr", "-p", "-x", TAGS_XATTR, str(p)],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return []
+    try:
+        raw = bytes.fromhex("".join(r.stdout.split()))
+        return list(plistlib.loads(raw)) if raw else []
+    except Exception:
+        return []
+
+
+def write_tags(p: Path, tags) -> None:
+    if not tags:
+        subprocess.run(["xattr", "-d", TAGS_XATTR, str(p)], capture_output=True)
+        return
+    blob = plistlib.dumps(tags, fmt=plistlib.FMT_BINARY).hex()
+    subprocess.run(["xattr", "-w", "-x", TAGS_XATTR, blob, str(p)],
+                   check=True, capture_output=True)
+
+
+def get_zone(p: Path):
+    for t in read_tags(p):
+        name = t.split("\n")[0]
+        for k, v in ZONES.items():
+            if v["tag"] == name:
+                return k
+    return None
+
+
+def stamp(p: Path) -> None:
+    """Record the mtime we left behind. A later human save pushes mtime past it."""
+    try:
+        subprocess.run(["xattr", "-w", STAMP_XATTR, str(os.stat(p).st_mtime), str(p)],
+                       check=True, capture_output=True)
+    except Exception:
+        pass
+
+
+def touched_since_stamp(p: Path) -> bool:
+    r = subprocess.run(["xattr", "-p", STAMP_XATTR, str(p)],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return False
+    try:
+        return os.stat(p).st_mtime > float(r.stdout.strip()) + 1.0
+    except Exception:
+        return False
+
+
+def set_zone(p: Path, zone: str) -> None:
+    keep = [t for t in read_tags(p) if t.split("\n")[0] not in ALL_TAGS]
+    z = ZONES[zone]
+    write_tags(p, keep + [f"{z['tag']}\n{z['color']}"])
+    stamp(p)
+
+
+def walk(root: Path):
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in PRUNE and not d.startswith(".")]
+        for f in filenames:
+            if f.startswith(".") or f == "Icon\r":
+                continue
+            yield Path(dirpath) / f
+
+
+# ---------- commands ----------
+
+def cmd_init(a):
+    for zone in ZONES:
+        print(f"  building {ZONES[zone]['swatch']:<7} ", end="", flush=True)
+        print(build_icns(zone))
+    print("\nIcons ready. Designate a zone folder with:  zone mark manual ~/SomeFolder")
+
+
+def cmd_tag(a):
+    for raw in a.paths:
+        p = Path(raw)
+        if not p.exists():
+            print(f"  missing: {p}", file=sys.stderr)
+            continue
+        set_zone(p, a.zone)
+        print(f"  {ZONES[a.zone]['swatch']:<7} {p}")
+
+
+def cmd_mark(a):
+    icns = ICON_DIR / f"zone-{a.zone}.icns"
+    if not icns.exists():
+        sys.exit("Run `zone init` first.")
+    for raw in a.paths:
+        p = Path(raw)
+        if not p.is_dir():
+            print(f"  not a folder: {p}", file=sys.stderr)
+            continue
+        set_zone(p, a.zone)
+        print(f"  {ZONES[a.zone]['swatch']:<7} {p}   icon:{set_icon(icns, p)}")
+
+
+def cmd_get(a):
+    for raw in a.paths:
+        p = Path(raw)
+        z = get_zone(p)
+        print(f"  {(ZONES[z]['swatch'] if z else '-'):<7} {p}")
+
+
+def cmd_queue(a):
+    root = Path(a.dir).expanduser()
+    n = 0
+    for f in walk(root):
+        if get_zone(f) == "ai":
+            print(f"  {f}")
+            n += 1
+    print(f"\n{n} file(s) awaiting your eyes." if n else "\nReview queue empty.")
+
+
+def cmd_sweep(a):
+    root = Path(a.dir).expanduser()
+    promoted = 0
+    for f in walk(root):
+        if get_zone(f) == "ai" and touched_since_stamp(f):
+            if a.dry_run:
+                print(f"  would promote  {f}")
+            else:
+                set_zone(f, "joint")
+                print(f"  Cream -> Blue  {f}")
+            promoted += 1
+    verb = "would promote" if a.dry_run else "promoted"
+    print(f"\n{promoted} file(s) {verb} (you edited them since the model wrote them).")
+
+
+# ---------- printable Manual pages ----------
+#
+# US Letter, 30 lines at 9/32 in (US college rule). One PDF page per sheet side,
+# each with a pre-printed serial: a capture names itself, a re-capture of the
+# same page is recognisable, and "M-0042 line 12" is a complete reference.
+# Serials come from a counter file and are never reissued.
+
+SERIAL_FILE = Path.home() / ".local/share/zone/page-serial"
+PAGE_W, PAGE_H, PITCH, PAGE_LINES = 612, 792, 20.25, 30
+PURPLE_RGB = "0.557 0.306 0.776"
+# Helvetica advance widths for ASCII 32-126, per 1000 em (standard AFM metrics).
+HELV = [int(w) for w in (
+    "278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 "
+    "556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 "
+    "1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 "
+    "667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 "
+    "333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 "
+    "556 556 333 500 278 556 500 722 500 500 500 334 260 334 584").split()]
+
+
+def text_width(s: str, size: float) -> float:
+    return sum(HELV[ord(c) - 32] for c in s) * size / 1000
+
+
+def page_ops(serial: str, dots: bool) -> str:
+    """PDF content stream for one page. Units are points, origin bottom-left."""
+    ops = []
+    add = ops.append
+    ink, label, rule = "0.12", "0.42", "0.6"
+    L, R, top = 48, 564, 668                     # content edges, header rule
+    rows = [top - PITCH * k for k in range(1, PAGE_LINES + 1)]
+
+    def text(font, size, x, y, s, gray=label):
+        add(f"BT /{font} {size} Tf {gray} g {x:.2f} {y:.2f} Td ({s}) Tj ET")
+
+    def cells(x, n):                             # comb boxes, one digit each
+        add(f"0.6 w {label} G {x} 702 {n * 13} 16 re S")
+        add(" ".join(f"{x + i * 13} 702 m {x + i * 13} 718 l S" for i in range(1, n)))
+
+    # corner marks, 24pt in from each edge, so a phone photo can be squared up
+    add("0 G 2.2 w")
+    for cx, cy, dx, dy in ((24, 24, 1, 1), (588, 24, -1, 1), (24, 768, 1, -1), (588, 768, -1, -1)):
+        add(f"{cx + 18 * dx} {cy} m {cx} {cy} l {cx} {cy + 18 * dy} l S")
+
+    # row 1: zone chip, wordmark, serial
+    add(f"{PURPLE_RGB} rg {L} 739 9 9 re f")
+    add(f"BT /F2 10 Tf 1.5 Tc {ink} g {L + 15} 740 Td (MANUAL) Tj 0 Tc ET")
+    text("F1", 7, L + 74, 740.5, "AUTHOR: DEVANG")
+    text("F3", 17, R - 0.6 * 17 * len(serial), 738, serial, ink)
+
+    # row 2: date in ISO order with the century pre-printed, and the continuation link
+    text("F2", 6.5, L, 707, "DATE")
+    for x, n, hint in ((78, 4, "YEAR"), (137, 2, "MONTH"), (170, 2, "DAY")):
+        cells(x, n)
+        text("F1", 5, x + (n * 13 - text_width(hint, 5)) / 2, 721, hint)
+    for x, digit in ((78, "2"), (91, "0")):
+        text("F1", 10, x + 3.72, 706.4, digit, "0.55")
+    cells(R - 52, 4)
+    text("F3", 11, R - 67, 706, "M-", ink)
+    text("F2", 6.5, R - 73 - text_width("CONT. FROM", 6.5), 707, "CONT. FROM")
+    hint = "only if this note began on another page"
+    text("F1", 5, R - text_width(hint, 5), 721, hint)
+
+    # row 3: title, and the head of the AI tick column
+    text("F2", 6.5, L, 679, "TITLE")
+    add(f"0.6 w {label} G 78 677 m 540 677 l S")
+    text("F2", 6, 559.5 - text_width("AI", 6) / 2, 679, "AI")
+    add(f"1 w {PURPLE_RGB} RG {L} {top} m {R} {top} l S")
+
+    # body: 30 numbered lines (or dots on the same pitch), each with an AI tick box
+    add(f"0.5 w 0.8 0.72 0.89 RG 70 {top} m 70 {rows[-1]} l S")
+    if dots:
+        add(f"1 J 1.6 w {rule} G")
+        for y in rows:
+            add(" ".join(f"{70 + j * PITCH:.2f} {y:.2f} m {70 + j * PITCH:.2f} {y:.2f} l S"
+                         for j in range(1, 24)))
+        add("0 J")
+    else:
+        add(f"0.5 w {rule} G")
+        add(" ".join(f"70 {y:.2f} m 547 {y:.2f} l S" for y in rows))
+    add(f"0.6 w {label} G")
+    for k, y in enumerate(rows, 1):
+        text("F1", 6.5, 62 - text_width(str(k), 6.5), y + 3, str(k), "0.55")
+        add(f"555 {y + 3:.2f} 9 9 re S")
+
+    # footer: serial again, in case the top of the photo is cut off
+    text("F3", 7, L, 38, serial, ink)
+    text("F1", 6.5, L + 44, 38, "Tick AI for any line copied from a model.")
+    hint = "Photograph flat with all four corner marks in frame."
+    text("F1", 6.5, R - text_width(hint, 6.5), 38, hint)
+    return "\n".join(ops)
+
+
+def build_pages(serials, dots=False) -> bytes:
+    """Minimal PDF 1.4. Base-14 fonts only, so nothing is embedded."""
+    font = "<< /Type /Font /Subtype /Type1 /BaseFont /%s /Encoding /WinAnsiEncoding >>"
+    objs = [b"", b"", *[(font % f).encode() for f in ("Helvetica", "Helvetica-Bold", "Courier-Bold")],
+            f"<< /Title (Manual pages {serials[0]} to {serials[-1]}) /Creator (zone page) >>".encode()]
+    kids = []
+    for s in serials:
+        data = zlib.compress(page_ops(s, dots).encode("latin-1"))
+        objs.append(b"<< /Length %d /Filter /FlateDecode >>\nstream\n%s\nendstream" % (len(data), data))
+        objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PAGE_W} {PAGE_H}] "
+                    f"/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> "
+                    f"/Contents {len(objs)} 0 R >>".encode())
+        kids.append(f"{len(objs)} 0 R")
+    objs[0] = b"<< /Type /Catalog /Pages 2 0 R >>"
+    objs[1] = f"<< /Type /Pages /Kids [{' '.join(kids)}] /Count {len(kids)} >>".encode()
+
+    out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    offsets = []
+    for i, body in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n%s\nendobj\n" % (i, body)
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1)
+    out += b"".join(b"%010d 00000 n \n" % off for off in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R /Info 6 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (
+        len(objs) + 1, xref)
+    # a reader trusts the xref blindly, so prove every offset lands on its object
+    assert all(out.startswith(b"%d 0 obj" % i, off) for i, off in enumerate(offsets, 1)), "bad xref"
+    return bytes(out)
+
+
+def cmd_page(a):
+    if not 1 <= a.count <= 500:
+        sys.exit("count must be between 1 and 500")
+    try:
+        last = int(SERIAL_FILE.read_text()) if SERIAL_FILE.exists() else 0
+    except ValueError:
+        sys.exit(f"{SERIAL_FILE} is not a number. Fix it by hand. Serials are never reissued.")
+    # <ASSUMPTION> Four-digit serials, to fit the CONT. FROM boxes. Upgrade path:
+    # widen the boxes when the counter nears M-9999. Not before.
+    if last + a.count > 9999:
+        sys.exit("serials would pass M-9999. Widen the CONT. FROM boxes first.")
+    serials = [f"M-{n:04d}" for n in range(last + 1, last + a.count + 1)]
+    name = f"Manual pages {serials[0]} to {serials[-1]}{' (dots)' if a.dots else ''}.pdf"
+    out = Path(a.out).expanduser() if a.out else Path.home() / "Downloads" / name
+    out.write_bytes(build_pages(serials, a.dots))
+    SERIAL_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SERIAL_FILE.with_name(SERIAL_FILE.name + ".tmp")
+    tmp.write_text(f"{last + a.count}\n")
+    os.replace(tmp, SERIAL_FILE)                 # the counter moves only once the PDF exists
+    print(f"  {a.count} page(s)  {serials[0]} to {serials[-1]}\n  {out}")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="zone", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    zc = {"choices": list(ZONES), "metavar": "manual|ai|joint"}
+
+    sub.add_parser("init", help="build the three tinted folder icons").set_defaults(fn=cmd_init)
+
+    p = sub.add_parser("tag", help="set provenance on files or folders (tag only)")
+    p.add_argument("zone", **zc); p.add_argument("paths", nargs="+"); p.set_defaults(fn=cmd_tag)
+
+    p = sub.add_parser("mark", help="designate a zone folder (tag + tinted icon)")
+    p.add_argument("zone", **zc); p.add_argument("paths", nargs="+"); p.set_defaults(fn=cmd_mark)
+
+    p = sub.add_parser("get", help="show provenance")
+    p.add_argument("paths", nargs="+"); p.set_defaults(fn=cmd_get)
+
+    p = sub.add_parser("queue", help="list AI files you have not touched yet")
+    p.add_argument("dir", nargs="?", default="."); p.set_defaults(fn=cmd_queue)
+
+    p = sub.add_parser("sweep", help="promote AI -> Joint for files you have since edited")
+    p.add_argument("dir", nargs="?", default=".")
+    p.add_argument("-n", "--dry-run", action="store_true"); p.set_defaults(fn=cmd_sweep)
+
+    p = sub.add_parser("page", help="printable Manual pages with fresh serials (Letter, 30 lines)")
+    p.add_argument("count", nargs="?", type=int, default=20)
+    p.add_argument("--dots", action="store_true", help="dot grid on the same pitch, for sketching")
+    p.add_argument("-o", "--out", help="PDF path (default: ~/Downloads)")
+    p.set_defaults(fn=cmd_page)
+
+    a = ap.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

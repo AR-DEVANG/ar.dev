@@ -1,0 +1,613 @@
+# Devang Chawhan · ar.dev · the full corpus
+
+Source: https://devangchawhan.com · built from https://github.com/AR-DEVANG/ar.dev · contact devangchawhan2@gmail.com · https://www.linkedin.com/in/devang-chawhan/
+Every section below is one page of the brain. Answer only from this text and cite the page path.
+
+========================================================================
+## AR/VR in construction  (wiki/goals/A.md)
+
+Spatial capture is a procurement decision before it is a technical one. Price what each capture tier buys, then build the site record a team will trust.
+
+------------------------------------------------------------------------
+page: wiki/work/umbrella.md
+fields: BE (Built environment), XR (XR & spatial), SC (Strategy & capital)
+state: 4-minute film cut; scroll-story built but not live; no real captures yet
+updated: 2026-11-17
+link: The film page → https://devangchawhan.com/work/umbrella/
+link: Spatial prototype (v2) → https://devangchawhan.com/work/umbrella-v2/
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/site-record/umbrella/README.md
+
+# "The Man with the Umbrella: one place, every year at once"
+
+A builder in Kutch opens an umbrella in the 1899 famine and steps into every year his land broke. The history is real and the man is invented. Generated frames stand in for places that real captures will replace.
+
+[![The 2070 chapter: men from every era sit under one canopy of hexagonal panels. Click to watch the film.](../../../media/umbrella/poster.jpg)](../../../media/umbrella/the-man-with-the-umbrella.mp4)
+
+**State:** 4-minute film cut; scroll-story built but not live; no real captures yet.
+
+## Open questions
+
+- Which era should be the first to swap a generated frame for a real capture, and what would that capture need to show?
+- Once real captures exist, should the hand drawing stay the hero, or should the capture take over?
+- Which primary sources (gazetteers, the 1968 award, USGS records) should replace the encyclopedia floor under the film's numbers?
+- On a scroll-story chapter, what is the one thing a reader should do, beyond reading?
+
+## Looking for
+
+- Historians or archives for Kutch from 1819 to 2001, especially primary sources
+- Splat or photogrammetry captures of real sites in the Rann and Anjar
+- Critique of telling real history through generated images
+
+## Not in scope
+
+Family history, the likeness of any real person, and any position on the 1968 border.
+
+## Give feedback
+
+- Dream it: If every year of one place could play at once, which place would you want to stand in, and which year?
+- Build it: Have you captured a real place as a Gaussian splat or photogrammetry model that could stand in for one era? What did it cost, and what did it miss?
+- Break it: Where does the film flatten the history, or put a generated face where a real one belongs?
+
+Full record: [lands/site-record/umbrella/README.md](../../raw/lands/site-record/umbrella/README.md)
+
+------------------------------------------------------------------------
+page: wiki/work/site-truth.md
+fields: BE (Built environment), AI (AI & agents)
+state: demo page built, field pilot not started
+updated: 2026-11-17
+link: Decision brief → https://devangchawhan.com/work/site-truth-brief/
+link: Customer map → https://devangchawhan.com/work/spatial-customer-map/
+link: Finance walkthrough → https://devangchawhan.com/work/spatial-finance/
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/site-record/site-truth/README.md
+
+# Site Truth
+
+Drawings and bills drift from what is actually built. A cheap scan sees the site, and a public tracker shows the work.
+
+A progress tracker for a construction-tech demo. Drawings and bills drift from what is actually built, and a cheap scan can see the site. This folder is the page plus the data contract behind it. It's small enough to fork for any project you want to run in public.
+
+**State:** demo page built, field pilot not started.
+
+## Open questions
+
+- On a live site, which drift costs the most: drawing against built, bill against built, or programme against built?
+- Is a phone-grade scan good enough to flag drift, even if it can't measure it?
+- Would a site team keep a shared sheet current, or does the tracker need to read from tools they already use?
+
+## Looking for
+
+- One live construction site for a pilot capture
+- Site engineers or QS people who reconcile bills against what was built
+- A better data contract than sheet tabs
+
+## Not in scope
+
+Interview notes about real people. They stay private by design.
+
+## Give feedback
+
+- Dream it: If every site had a weekly truth scan, what would change in how claims and variations are settled?
+- Build it: You run a site. What do you log today, where, and who reads it?
+- Break it: Why would a contractor refuse to share this, and why would an owner not trust it?
+
+Full record: [lands/site-record/site-truth/README.md](../../raw/lands/site-record/site-truth/README.md)
+
+------------------------------------------------------------------------
+page: wiki/work/capture-economics.md
+fields: BE (Built environment), XR (XR & spatial), SC (Strategy & capital)
+state: method written, measurements not started
+updated: 2026-11-17
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/site-record/capture-economics/README.md
+
+# Capture economics
+
+One room captured at four tiers, from phone LiDAR to Gaussian splatting, to price what each tier costs and what it can settle.
+
+**The bet.** Tools for capturing buildings are sold on fidelity, but owners and builders pay for outcomes: fewer disputes, faster sign-off, a progress claim they can trust. Nobody prices the middle ground: what a phone scan, a photogrammetry run, a laser scan and a Gaussian splat each cost, and what each one can actually settle.
+
+**State:** method written, measurements not started.
+
+## Open questions
+
+- Is cloud-to-cloud distance against phone LiDAR the right accuracy test, or should the reference be a tape or a survey-grade scan?
+- Can a dimension taken off a Gaussian splat ever go into a bill of quantities?
+- Which costs do people forget? Re-shoots, processing hours, GPU time, the operator's skill.
+- Where does each tier stop being worth its cost?
+
+## Looking for
+
+- Your real cost and time per tier (with a source or "my own jobs")
+- A survey-grade scan of a room I can capture at the other tiers
+- A capture tier I have missed
+
+## Not in scope
+
+Vendor pitches. Numbers without a source.
+
+## Give feedback
+
+- Dream it: What would change on a project if capture cost almost nothing?
+- Build it: How do you capture and verify a space today, and what does it actually cost you per square metre or per room?
+- Break it: Where does this comparison mislead? Wrong reference, wrong room, wrong metric.
+
+Full record: [lands/site-record/capture-economics/README.md](../../raw/lands/site-record/capture-economics/README.md)
+
+------------------------------------------------------------------------
+page: wiki/work/room-scan.md
+fields: BE (Built environment), XR (XR & spatial)
+state: workflow written, first end-to-end run pending
+updated: 2026-11-17
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/site-record/room-scan/README.md
+
+# Room scan pipeline
+
+A capture-to-model pipeline from a phone video to a Gaussian splat, a measured check and a point cloud an architect can open in BIM.
+
+A plain workflow for turning a phone capture of a room into something an architect can work with. The first run is a test: its real output is the list of places where a first-time user gets stuck.
+
+**State:** workflow written, first end-to-end run pending.
+
+## Open questions
+
+- Where does a first-time user get stuck? That list is the real output of the first run.
+- Is the splat-to-point-cloud route (CloudCompare, then E57, then ReCap) the shortest way into Revit, or is there a better path?
+- Is three tape-against-viewer measurements enough of a check before handing the model to anyone?
+
+## Looking for
+
+- People who have taken splats into Revit, Archicad or Rhino
+- A better measurement check than three tape readings
+- Reports of where you got stuck running a pipeline like this
+
+## Not in scope
+
+Paid-tool sales pitches.
+
+## Give feedback
+
+- Dream it: If this ran in one click on a phone, who would use it and for what?
+- Build it: Which stage would you swap for a better tool, and why?
+- Break it: Which stage silently corrupts scale or geometry?
+
+Full record: [lands/site-record/room-scan/README.md](../../raw/lands/site-record/room-scan/README.md)
+
+------------------------------------------------------------------------
+page: wiki/work/building-twin.md
+fields: BE (Built environment), XR (XR & spatial), SC (Strategy & capital)
+state: argument, not yet tested with facility managers
+updated: 2026-11-17
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/site-record/building-twin/README.md
+
+# The building twin starts with the O&M manual
+
+A digital twin of a building is built on the operation and maintenance manual, not on the 3D capture; the capture only places it in space.
+
+> **Confidence: low.** This is an argument, not a finding. It hasn't yet been tested with a facility manager, an owner or a contractor. Interviews are the test, and this page is an invitation to that test.
+
+**State:** argument, not yet tested with facility managers.
+
+## Open questions
+
+- When something breaks, what do facility managers actually open first? The O&M manual, an asset register, or a phone call?
+- Do BOQ lines survive to handover in enough detail to become O&M assets one-for-one?
+- Will owners pay for a walkthrough with no asset data, which would make the capture the first sale after all?
+- Who controls the MEP signals, the owner or the building-management vendor?
+
+## Looking for
+
+- Facility managers and maintenance leads willing to answer three questions
+- Contractors who can show what a BOQ looks like at handover
+- Counter-examples from twins that started with the scan and worked
+
+## Not in scope
+
+Vendor product pitches.
+
+## Give feedback
+
+- Dream it: If the O&M manual were the spine, what would a twin let a building's owner do that nobody can do today?
+- Build it: You run or maintain buildings. What does your asset list look like, where does it live, and how stale is it?
+- Break it: Which of the four falsifiers below is already true in your experience?
+
+Full record: [lands/site-record/building-twin/README.md](../../raw/lands/site-record/building-twin/README.md)
+
+========================================================================
+## XR for cancer care  (wiki/goals/B.md)
+
+Teens in years-long leukemia treatment fall between products. VR measurably eases needle pain, yet the paediatric device the FDA cleared in 2023 is labelled for ages 4–11, and nothing serves the years at home.
+
+------------------------------------------------------------------------
+page: wiki/work/noahs-ark.md
+fields: XR (XR & spatial), HC (Health & care), AI (AI & agents)
+state: research phase; nothing is built and no one is enrolled
+updated: 2026-11-17
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/care/noahs-ark/README.md
+
+# "Noah's Ark: XR for teens in long cancer treatment"
+
+A spatial experience for teenagers aged 10–17 going through years of leukemia treatment, the age group and the stretch at home that current VR products leave out.
+
+**Teenagers in years-long leukemia treatment fall between products.** VR measurably eases needle pain. But the paediatric procedural VR device the FDA cleared in 2023 is labelled for ages 4–11, and nothing serves the long stretch of treatment at home.
+
+**State:** research phase; nothing is built and no one is enrolled.
+
+## Open questions
+
+- What does a child-life specialist need to see before an XR experience goes near a patient?
+- Which outcomes can be defended, and how should they be measured? Procedure pain, adherence, self-efficacy, peer connection, loneliness.
+- What makes an experience feel babyish to a 15-year-old and too much for a 10-year-old?
+- What consent and assent process should come before co-design?
+
+## Looking for
+
+- A hospital child-life partner
+- Clinicians and child-life specialists willing to critique the concept
+- XR developers with paediatric or medical experience
+
+## Not in scope
+
+Stories or health details about any patient, including yourself. Please don't share them here.
+
+## Give feedback
+
+- Dream it: What would an experience that lasts the whole treatment, not one procedure, make possible for a teenager?
+- Build it: You work in paediatric oncology, child life or XR for health. What would you build first, and on what headset?
+- Break it: Where could this do harm, or make a hard time harder?
+
+Full record: [lands/care/noahs-ark/README.md](../../raw/lands/care/noahs-ark/README.md)
+
+========================================================================
+## Triad  (wiki/goals/C.md)
+
+Drones are reaching search teams faster than dogs are trained for them. Measure the dog, the drone and the handler on one clock, then make the record useful in a search.
+
+------------------------------------------------------------------------
+page: wiki/work/triad-phase-1.md
+fields: AI (AI & agents), SD (Sensing & drones), SC (Strategy & capital)
+state: proposal ready, field permission requested next
+updated: 2026-11-17
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/triad/phase-1/README.md
+
+# "Triad Phase 1: one dog, one drone, one clock"
+
+A 12-week field study that measures how a dog responds to a thermal search drone, with dog, drone and handler recorded on one clock.
+
+Search teams now fly thermal drones over the ground their dogs are working. A US drone maker says agencies are adding drones faster than they are adding drone training to their K9 programmes. **Nobody measures what the drone does to the dog.**
+
+**State:** proposal ready, field permission requested next.
+
+## Open questions
+
+- Are the stop rules right? Three stress signs in 30 seconds is this study's own threshold, not a published one.
+- Can low-cost parts hold dog, drone and handler events within 100 ms of each other in the field?
+- Does the drone emit near 40 kHz, inside dog hearing, as two other DJI aircraft have?
+- What would make a Search Twin replay readable to a SAR handler without explanation?
+- Which behaviours should the coders log, and how should second-coder agreement be judged?
+
+## Looking for
+
+- A board-certified veterinary behaviourist or certified behaviour consultant to review the protocol
+- A SAR K9 handler in Georgia to read the replays
+- A university lab for animal-research review and a second video coder
+- Phase 2 teams that run both K9 units and drones
+- Funding for Phase 1, or one line of it
+
+## Not in scope
+
+Training advice for a specific dog. Anything that removes the handler's right to stop a session.
+
+## Give feedback
+
+- Dream it: If every working dog had a measured drone-tolerance profile, what would teams do differently?
+- Build it: You fly drones or handle working dogs. What would you add, measure or change in the session ladder?
+- Break it: What makes this study unsafe for the dog, uninformative, or unrepeatable?
+
+Full record: [lands/triad/phase-1/README.md](../../raw/lands/triad/phase-1/README.md)
+
+========================================================================
+## Workshop  (wiki/goals/W.md)
+
+How the work gets built. Agent skills, provenance, retrieval and maps, published so others can use them.
+
+------------------------------------------------------------------------
+page: wiki/work/agent-skills.md
+fields: AI (AI & agents), SC (Strategy & capital)
+state: in daily use; published as-is from a personal vault
+updated: 2026-11-17
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/workshop/skills/README.md
+
+# Agent skills for evidence-first work
+
+Twelve SKILL.md procedures I run my agents on, from self-auditing research to tearing down a company from one URL.
+
+These are the procedures my agents follow. Each folder is a `SKILL.md` with `name` and `description` front matter, so Claude Code can load it as a skill. Any other harness can read it as plain instructions.
+
+**State:** in daily use; published as-is from a personal vault.
+
+## Open questions
+
+- Which of these would you actually install, and which read as too personal to reuse?
+- Does tripling (re-deriving every claim from primary sources) catch errors your current workflow misses?
+- Where do these conflict with how Claude Code, Cursor or Codex already behave?
+
+## Looking for
+
+- Run reports from other harnesses
+- Ports to other skill formats
+- Skills of yours that pair with these
+
+## Not in scope
+
+Prompts that only change tone.
+
+## Give feedback
+
+- Dream it: What procedure do you wish your agent followed that isn't here?
+- Build it: Install one, run it on a real task, and report what it caught or missed.
+- Break it: Which rule produces worse work than no rule at all?
+
+Full record: [lands/workshop/skills/README.md](../../raw/lands/workshop/skills/README.md)
+
+------------------------------------------------------------------------
+page: wiki/work/brain-retriever.md
+fields: AI (AI & agents)
+state: in daily use on a vault of about 770 notes
+updated: 2026-11-17
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/workshop/brain/README.md
+
+# "brain.py: deterministic retrieval for a Markdown vault"
+
+A zero-LLM retriever that agents must run before grepping a vault; it returns file and line ranges, so the agent opens only what matters.
+
+Agents waste tokens grepping a whole vault. `brain.py` builds a keyword index of every Markdown section, scores a query against it, and returns the best file and line ranges, following one hop of `[[wikilinks]]`. There is no model and no network: the same query always returns the same answer.
+
+**State:** in daily use on a vault of about 770 notes.
+
+## Open questions
+
+- Is exact-word scoring enough, or does it need stemming? Today "price" does not find "priced".
+- What should happen when git cannot say which files are private? Today it fails closed onto a fallback list.
+- Would an MCP wrapper make this more useful than a CLI?
+
+## Looking for
+
+- Run reports on other vaults
+- A small, dependency-free stemming approach
+
+## Not in scope
+
+Vector databases.
+
+## Give feedback
+
+- Dream it: What would you build if every agent searched your notes this way first?
+- Build it: Run it on your own vault and report what it missed.
+- Break it: Find a query where it confidently returns the wrong section.
+
+Full record: [lands/workshop/brain/README.md](../../raw/lands/workshop/brain/README.md)
+
+------------------------------------------------------------------------
+page: wiki/work/zones.md
+fields: AI (AI & agents)
+state: in daily use on macOS
+updated: 2026-11-17
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/workshop/zones/README.md
+
+# "Zones: who wrote this file, you or the model?"
+
+Three Finder colours mark every file as yours, the model's or both, and a Claude Code hook keeps them true without you clicking anything.
+
+Three colours, one meaning each.
+
+**State:** in daily use on macOS.
+
+## Open questions
+
+- Is "you edited it, so you reviewed it" a fair rule, or does it hide unread machine text?
+- How should provenance survive zips, cloud sync and other operating systems, where Finder tags are lost?
+- Should this follow an existing content-provenance standard instead of Finder tags?
+
+## Looking for
+
+- Ports to Linux and Windows
+- Hooks for other agent harnesses
+
+## Not in scope
+
+Watermarking model output.
+
+## Give feedback
+
+- Dream it: If every file carried who wrote it, what would you trust differently?
+- Build it: Port the hook to another agent harness or to Linux extended attributes.
+- Break it: Find a way a model-written file ends up marked as yours.
+
+Full record: [lands/workshop/zones/README.md](../../raw/lands/workshop/zones/README.md)
+
+------------------------------------------------------------------------
+page: wiki/work/hex-map.md
+fields: AI (AI & agents), XR (XR & spatial)
+state: ran live for a cohort; published here as a template
+updated: 2026-11-17
+link: Explorer's Map → https://devangchawhan.com/work/explorers-map/
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/workshop/hex-map/README.md
+
+# "Explorer's Map: a live hex map of what a group knows"
+
+An open link where anyone adds themselves to a shared hex map, one hex per person per domain, with no login; an edit key in the browser proves who owns an entry.
+
+One shared hex map. Each patch is a domain; each hex in a patch is a person, at the depth they claim. It's a static page backed by Supabase, opened from a link with no login. Adding yourself stores an edit key in your browser, and a private `#key=` link carries it to other devices. **Only the key's owner can change an entry, and the database enforces that,** not the page.
+
+**State:** ran live for a cohort; published here as a template.
+
+## Open questions
+
+- Is an edit key stored in the browser, with a private link to move it between devices, safe enough without accounts?
+- Does claiming a depth level per domain tell a group anything true, or does it reward confidence?
+- What should a moderator be able to do, given that this version deliberately has no admin surface?
+
+## Looking for
+
+- Groups willing to try it
+- A review of the row-level security in supabase/schema.sql
+
+## Not in scope
+
+Login systems.
+
+## Give feedback
+
+- Dream it: What group would you map, and what would you do with the map?
+- Build it: Run it for your team or community and report what broke.
+- Break it: How would you spam it or impersonate someone, and does the database stop you?
+
+Full record: [lands/workshop/hex-map/README.md](../../raw/lands/workshop/hex-map/README.md)
+
+------------------------------------------------------------------------
+page: wiki/work/evidence-radar.md
+fields: AI (AI & agents), SC (Strategy & capital)
+state: in use on my position poster
+updated: 2026-11-17
+source record: https://github.com/AR-DEVANG/ar.dev/blob/main/raw/lands/workshop/evidence-radar/README.md
+
+# "Evidence radar: count work, not self-ratings"
+
+A skills radar that refuses self-scores; every axis is a count of real work items you can point to.
+
+Most skills radars are self-ratings dressed up as data. This one only counts. List your work in `evidence.csv`, tag each item with one to three of six fields, and each axis shows how many items touch that field.
+
+**State:** in use on my position poster.
+
+## Open questions
+
+- Is a count of items fair when one item can be a degree and another a one-week draft?
+- Should items carry a weight by state, so that built counts more than drafted?
+- What is the right number of fields before the shape stops meaning anything?
+
+## Looking for
+
+- Forks with real evidence lists
+- A fair weighting rule
+
+## Not in scope
+
+Self-assessed skill scores.
+
+## Give feedback
+
+- Dream it: What would hiring look like if every candidate's radar was built this way?
+- Build it: Fork it with your own evidence.csv and share your radar.
+- Break it: How would you game it, and what rule would stop that?
+
+Full record: [lands/workshop/evidence-radar/README.md](../../raw/lands/workshop/evidence-radar/README.md)
+
+------------------------------------------------------------------------
+page: wiki/work/cohort-campus.md
+fields: XR (XR & spatial), AI (AI & agents), BE (Built environment)
+state: built for a cohort on 2026-11-30; public cut without people in progress
+updated: 2026-11-30
+
+# A course as a walkable campus
+
+A course turned into a 3D campus. Each arc of the module is a building and each lecture is a classroom with its board. The cohort's hex map is the courtyard floor.
+
+The building is the architecture school where I studied, redrawn from its 2021 floor plans: room labels, furniture, stairs and doors are read from the drawings, used with permission. Lecture content is read from the course's brain repository by a build script, so a new lecture appears once the brain has its page. There are two looks, Materials and Wireframe, and three ways to move: scroll along a path, walk with a touch joystick, or WebXR.
+
+**State:** built for one cohort on 2026-11-30. A public cut with no people in it is in progress; until then there is no public link.
+
+------------------------------------------------------------------------
+page: wiki/work/ardev.md
+fields: AI (AI & agents), XR (XR & spatial)
+state: live at devangchawhan.com since 2026-09-13; v2 in progress
+updated: 2026-12-16
+link: The repository → https://github.com/AR-DEVANG/ar.dev
+link: Agent view → https://devangchawhan.com/ai/
+link: llms-full.txt → https://devangchawhan.com/llms-full.txt
+
+# This site is a brain
+
+One public repository, shaped like a course brain: `index.md` lists every page, `wiki/` holds one page per piece of work, and `raw/` holds the source records. A build script turns it into this page, the agent view at `/ai/`, `llms.txt` and `llms-full.txt`.
+
+Nothing runs on the server. To ask questions about the work, a visitor opens their own assistant with the corpus already in the prompt.
+
+========================================================================
+## Studies  (wiki/goals/S.md)
+
+Market and company studies, made as interactive boards. Analyst drafts from public sources, not investment advice.
+
+------------------------------------------------------------------------
+page: wiki/work/neural-convergence.md
+fields: HC (Health & care), AI (AI & agents), SC (Strategy & capital)
+state: analyst draft, data as of 14 Oct 2026
+updated: 2026-10-14
+link: The board → https://devangchawhan.com/work/neural-convergence/
+link: The report (PDF) → https://devangchawhan.com/work/neural-convergence/report.pdf
+
+# Neural Convergence Board
+
+Consumer neurotech wearables mapped as a board: 41 companies across EEG/fNIRS sensing, brain stimulation and closed-loop devices, grouped by what they sense and what they stimulate. A companion to the report *The Architecture of Neural Convergence*.
+
+**State:** analyst draft. Data as of 14 Oct 2026. Not investment advice.
+
+------------------------------------------------------------------------
+page: wiki/work/liquid-compute.md
+fields: AI (AI & agents), SC (Strategy & capital)
+state: case study from public sources, as of 1 Nov 2026
+updated: 2026-11-01
+link: The case study → https://devangchawhan.com/work/liquid-compute/
+
+# Liquid Compute · a startup case study
+
+Liquid Compute (New York, YC W25) is building a regulated exchange where GPU time is priced, traded, delivered and financed the way oil and power are. Its exchange arm, PMEX Markets, is pending CFTC designation as a designated contract market (DCM) and registration as a derivatives clearing organisation (DCO).
+
+The case study is told as a short game, one level at a time, using only public sources.
+
+**State:** as of 1 Nov 2026. Not investment advice. Not affiliated with the company.
+
+========================================================================
+## Earlier work  (wiki/goals/E.md)
+
+Architecture taught me to look at how things fit together. The work before the three goals.
+
+------------------------------------------------------------------------
+page: wiki/work/tony.md
+fields: XR (XR & spatial), AI (AI & agents)
+state: code prototype, not a public release
+updated: 2026-09-01
+
+# TONY · a little local knowledge
+
+A dinner companion for smart glasses, exploring how a short, useful suggestion can help you find your next stop in New York.
+
+**The question.** How much information is enough when someone is walking through a city? The prototype explores a small place card and a browsable list.
+
+**What I built.** A smart-glasses plugin with card/list navigation, gesture handling and a static Lower East Side place catalog, with simulator and packaging workflows.
+
+**What exists today.** A code prototype, not a public release. Live GPS and voice-driven retrieval remain future work.
+
+------------------------------------------------------------------------
+page: wiki/work/fellowship.md
+fields: BE (Built environment), SC (Strategy & capital)
+state: completed fellowship, 2026
+updated: 2026-07-21
+link: The reflection film (YouTube) → https://youtu.be/oHddDV9KpOM
+
+# Journey in Motion · better materials, bigger questions
+
+My global fellowship project examined UHPC and climate-resilient infrastructure through field research in Berlin, Paris, Nagpur and Udaipur, from February to March 2026.
+
+**My contribution.** I compared material adoption through site observations, manufacturing-standards research and construction economics. The project asks how financing and procurement influence whether a durable material gets used.
+
+**The record.** Research notes, a project summary and a reflection film. Completion recorded 21 Jul 2026.
+
+------------------------------------------------------------------------
+page: wiki/work/wayside.md
+fields: BE (Built environment)
+state: archived academic work; two AI studies, labelled
+updated: 2026-09-13
+
+# Way Side Amenities · a pause in the journey
+
+My B.Arch thesis: an architectural study of the spaces between destinations, bringing places to stop, rest and gather into one setting. The academic design explores a roadside precinct through pavilion forms, circulation and shared outdoor spaces. These are design visualizations, not photographs of a completed building.
+
+The original design is the starting point for two new visual studies, made with AI in 2026 and labelled as such: a planted arrival landscape and an evening hospitality setting.

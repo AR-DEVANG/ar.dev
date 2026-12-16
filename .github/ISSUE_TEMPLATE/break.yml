@@ -1,0 +1,69 @@
+# Rooms copied from plus-this; build.py regenerates the project dropdown from wiki/work/
+name: "Break it"
+description: "Where does it fail?"
+title: "[break] "
+labels: ["room:break"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Break it.** What fails first? A wrong assumption, a missing source, a risk, a cheaper way. Please leave out health information about anyone, and other people's personal details."
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      description: The project id from projects.json or the map.
+      options:
+        - "umbrella"
+        - "site-truth"
+        - "capture-economics"
+        - "room-scan"
+        - "building-twin"
+        - "noahs-ark"
+        - "triad-phase-1"
+        - "agent-skills"
+        - "brain-retriever"
+        - "zones"
+        - "hex-map"
+        - "evidence-radar"
+        - "cohort-campus"
+        - "ardev"
+        - "neural-convergence"
+        - "liquid-compute"
+        - "tony"
+        - "fellowship"
+        - "wayside"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What I think
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why (evidence or experience)
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links you opened, or "my experience".
+  - type: dropdown
+    id: credit
+    attributes:
+      label: Credit
+      options:
+        - "Credit me in PLUSSED.md"
+        - "Don't credit me"
+  - type: input
+    id: drafted
+    attributes:
+      label: Drafted with an agent?
+      placeholder: "e.g. Claude Code. Leave blank if you wrote it yourself."
+  - type: input
+    id: ticket
+    attributes:
+      label: Printed ticket
+      description: If you have a paper ticket, its serial from the top right corner.
+      placeholder: "T-0001"

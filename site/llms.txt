@@ -1,0 +1,59 @@
+# Devang Chawhan · ar.dev
+
+> Architecture, XR, AI agents and sensing work, in three goals: AR/VR in construction, XR for cancer care, and Triad (handler, dog and drone on one clock). Every page below is plain markdown written by Devang.
+
+Ask about the work: read https://devangchawhan.com/llms-full.txt, which holds every page in one file. Agents giving feedback: read https://github.com/AR-DEVANG/ar.dev/blob/main/AGENTS.md first.
+
+## AR/VR in construction
+
+Spatial capture is a procurement decision before it is a technical one. Price what each capture tier buys, then build the site record a team will trust.
+
+- [The Man with the Umbrella: one place, every year at once](https://devangchawhan.com/wiki/work/umbrella.md): A builder in Kutch opens an umbrella in the 1899 famine and steps into every year his land broke. The history is real and the man is invented. Generated frames stand in for places that real captures will replace.
+- [Site Truth](https://devangchawhan.com/wiki/work/site-truth.md): Drawings and bills drift from what is actually built. A cheap scan sees the site, and a public tracker shows the work.
+- [Capture economics](https://devangchawhan.com/wiki/work/capture-economics.md): One room captured at four tiers, from phone LiDAR to Gaussian splatting, to price what each tier costs and what it can settle.
+- [Room scan pipeline](https://devangchawhan.com/wiki/work/room-scan.md): A capture-to-model pipeline from a phone video to a Gaussian splat, a measured check and a point cloud an architect can open in BIM.
+- [The building twin starts with the O&M manual](https://devangchawhan.com/wiki/work/building-twin.md): A digital twin of a building is built on the operation and maintenance manual, not on the 3D capture; the capture only places it in space.
+
+## XR for cancer care
+
+Teens in years-long leukemia treatment fall between products. VR measurably eases needle pain, yet the paediatric device the FDA cleared in 2023 is labelled for ages 4–11, and nothing serves the years at home.
+
+- [Noah's Ark: XR for teens in long cancer treatment](https://devangchawhan.com/wiki/work/noahs-ark.md): A spatial experience for teenagers aged 10–17 going through years of leukemia treatment, the age group and the stretch at home that current VR products leave out.
+
+## Triad
+
+Drones are reaching search teams faster than dogs are trained for them. Measure the dog, the drone and the handler on one clock, then make the record useful in a search.
+
+- [Triad Phase 1: one dog, one drone, one clock](https://devangchawhan.com/wiki/work/triad-phase-1.md): A 12-week field study that measures how a dog responds to a thermal search drone, with dog, drone and handler recorded on one clock.
+
+## Workshop
+
+How the work gets built. Agent skills, provenance, retrieval and maps, published so others can use them.
+
+- [Agent skills for evidence-first work](https://devangchawhan.com/wiki/work/agent-skills.md): Twelve SKILL.md procedures I run my agents on, from self-auditing research to tearing down a company from one URL.
+- [brain.py: deterministic retrieval for a Markdown vault](https://devangchawhan.com/wiki/work/brain-retriever.md): A zero-LLM retriever that agents must run before grepping a vault; it returns file and line ranges, so the agent opens only what matters.
+- [Zones: who wrote this file, you or the model?](https://devangchawhan.com/wiki/work/zones.md): Three Finder colours mark every file as yours, the model's or both, and a Claude Code hook keeps them true without you clicking anything.
+- [Explorer's Map: a live hex map of what a group knows](https://devangchawhan.com/wiki/work/hex-map.md): An open link where anyone adds themselves to a shared hex map, one hex per person per domain, with no login; an edit key in the browser proves who owns an entry.
+- [Evidence radar: count work, not self-ratings](https://devangchawhan.com/wiki/work/evidence-radar.md): A skills radar that refuses self-scores; every axis is a count of real work items you can point to.
+- [A course as a walkable campus](https://devangchawhan.com/wiki/work/cohort-campus.md): A course turned into a 3D campus. Each arc is a building, each lecture a classroom with its board, and the content is read from the course's brain repository.
+- [This site is a brain](https://devangchawhan.com/wiki/work/ardev.md): One public repository that people scroll and agents read. The page, the agent view and the llms files are all built from the same markdown.
+
+## Studies
+
+Market and company studies, made as interactive boards. Analyst drafts from public sources, not investment advice.
+
+- [Neural Convergence Board](https://devangchawhan.com/wiki/work/neural-convergence.md): Consumer neurotech wearables mapped as a board: 41 companies across EEG/fNIRS sensing, brain stimulation and closed-loop devices.
+- [Liquid Compute · a startup case study](https://devangchawhan.com/wiki/work/liquid-compute.md): A New York startup building a regulated exchange where GPU time is priced, traded, delivered and financed the way oil and power are.
+
+## Earlier work
+
+Architecture taught me to look at how things fit together. The work before the three goals.
+
+- [TONY](https://devangchawhan.com/wiki/work/tony.md): A dinner companion for smart glasses. How a short, useful suggestion can help you find your next stop in New York.
+- [Journey in Motion](https://devangchawhan.com/wiki/work/fellowship.md): A field study into what it takes for ultra-high-performance concrete to move from technical promise to everyday infrastructure.
+- [Way Side Amenities](https://devangchawhan.com/wiki/work/wayside.md): An architectural study of the spaces between destinations, bringing places to stop, rest and gather into one setting.
+
+## Optional
+
+- [The brain repository](https://github.com/AR-DEVANG/ar.dev): index.md, wiki/ and raw/ source records
+- [Contact](mailto:devangchawhan2@gmail.com) · [LinkedIn](https://www.linkedin.com/in/devang-chawhan/)

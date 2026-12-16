@@ -1,0 +1,564 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Man with the Umbrella</title>
+<meta name="description" content="A monsoon futurism, in ten openings. One object, opened across two hundred and fifty years of the same ground in Kutch.">
+<style>
+:root{
+  --salt:#F1EEE7; --ink:#1A1916; --ink-2:#6B665D;
+  --hair:rgba(26,25,22,.16); --ghost:rgba(26,25,22,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --g:24px;
+}
+*{box-sizing:border-box}
+html{background:var(--salt)}
+body{margin:0;background:var(--salt);color:var(--ink);font:18px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.mono{font:11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+
+/* fixed layers: ghost year < stage < callout < content < chrome */
+#ghost{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none;
+  font:200 clamp(120px,26vw,380px)/1 var(--sans);letter-spacing:-.04em;color:var(--ghost);font-variant-numeric:tabular-nums;white-space:nowrap}
+#stage{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;display:block}
+#callout{position:fixed;inset:0;z-index:2;pointer-events:none}
+#callout svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#callout line{stroke:var(--ink);stroke-width:1;opacity:.55}
+#callout .lab{position:absolute;color:var(--ink);white-space:nowrap}
+#callout .lab span{display:block;color:var(--ink-2)}
+main{position:relative;z-index:3}
+html.smooth main{position:fixed;top:0;left:0;width:100%;will-change:transform}
+
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(var(--g) + env(safe-area-inset-top,0px)) var(--g) var(--g);pointer-events:none}
+header .chip{background:var(--salt);padding:6px 8px;pointer-events:auto}
+#toggle{pointer-events:auto;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);background:var(--salt);border:1px solid var(--hair);padding:6px 8px;cursor:pointer;border-radius:0}
+#toggle[aria-pressed="true"]{border-color:var(--ink)}
+#toggle:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+
+#rail{position:fixed;right:var(--g);top:50%;transform:translateY(-50%);z-index:5;background:var(--salt);border:1px solid var(--hair);padding:10px 12px;list-style:none;margin:0}
+#rail li{color:var(--ink-2);padding:3px 0;font-variant-numeric:tabular-nums}
+#rail li.on{color:var(--ink)}
+#rail li.on::before{content:"— "}
+
+.beat{height:120vh;pointer-events:none}
+.cover{height:100vh;position:relative;pointer-events:none}
+.cover .t{position:absolute;left:var(--g);bottom:calc(var(--g) * 2);max-width:min(620px,38vw)}
+.cover h1{font:300 clamp(44px,8vw,120px)/.95 var(--sans);letter-spacing:-.02em;margin:0 0 14px}
+.cover p{margin:0 0 6px}
+.cover .sub{font-size:clamp(18px,1.8vw,24px);color:var(--ink-2)}
+.cover .hint{margin-top:22px}
+
+.plate{background:var(--salt);position:relative}
+.plate img{display:block;width:100%;height:100vh;object-fit:cover;background:#d9d4ca}
+.plate .text{max-width:calc(36ch + var(--g) * 2);padding:56px var(--g) 120px;margin-left:max(var(--g), 12vw)}
+.plate .text .mono{color:var(--ink-2);margin-bottom:22px;border-top:1px solid var(--hair);padding-top:12px}
+.plate p{margin:0 0 1em}
+.plate .thesis{font:400 clamp(28px,4.2vw,56px)/1.15 var(--sans);letter-spacing:-.01em;max-width:18ch;margin:1.2em 0 0}
+
+/* reality layer */
+.tag,.note{display:none}
+body.reality .tag{display:inline;font:11px/1 var(--mono);letter-spacing:.12em;margin-right:.5em;color:var(--ink);border-bottom:1px solid var(--ink);vertical-align:2px}
+body.reality .note{display:block;font:11px/1.5 var(--mono);letter-spacing:.06em;color:var(--ink-2);margin:.35em 0 .2em;padding-left:10px;border-left:1px solid var(--hair)}
+.sources{display:none}
+body.reality .sources{display:block}
+
+.credits{background:var(--salt);position:relative;padding:120px var(--g) 160px;border-top:1px solid var(--hair)}
+.credits .inner{max-width:60ch;margin-left:max(var(--g),12vw)}
+.credits ul{list-style:none;padding:0;margin:0 0 40px}
+.credits li{padding:10px 0;border-bottom:1px solid var(--hair)}
+.credits .mono{color:var(--ink-2);margin-bottom:14px}
+.sources li{font:12px/1.5 var(--mono)}
+
+.nogl #stage,.nogl #callout{display:none}
+
+@media (max-width:760px){
+  :root{--g:16px}
+  .cover .t{max-width:none;right:var(--g)}
+  #rail{display:none}
+  body{font-size:17px}
+  .plate .text{margin-left:0;padding-top:40px}
+  .credits .inner{margin-left:0}
+}
+@media (max-aspect-ratio:1/1){ .plate img{height:auto;aspect-ratio:1376/768} }
+</style>
+<div id="ghost" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="callout" aria-hidden="true"><svg><line id="cl" x1="0" y1="0" x2="0" y2="0"/></svg><div class="lab mono" id="clab"></div></div>
+
+<header>
+  <div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px"><a class="chip home" href="../../" style="pointer-events:auto;font:12px/1.2 ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',sans-serif;color:var(--ink-2);text-decoration:none">← devangchawhan.com</a><div class="chip mono" id="where">The Man with the Umbrella</div></div>
+  <button id="toggle" class="mono" aria-pressed="false">Is that true?</button>
+</header>
+<ol id="rail" class="mono" aria-label="Timeline">
+  <li data-y="1819">1819</li><li data-y="1876">1876</li><li data-y="1899">1899</li><li data-y="1956">1956</li>
+  <li data-y="1968">1968</li><li data-y="2001">2001</li><li data-y="today">Today</li><li data-y="2070">2070</li>
+</ol>
+
+<main>
+  <section class="cover" data-ch="-1">
+    <div class="t">
+      <h1>The Man with the Umbrella</h1>
+      <p class="sub">A monsoon futurism, in ten openings</p>
+      <p class="mono hint">Scroll to open.</p>
+    </div>
+  </section>
+
+  <!-- Ch 0 -->
+  <section class="beat" data-ch="0"></section>
+  <section class="plate">
+    <img src="img/ch0.jpg" width="1376" height="768" loading="lazy" alt="A dark room walled with old television screens, each showing a fragment of the same land; on one, a man asleep under a canopy.">
+    <div class="text">
+      <div class="mono">Ch 00 · The cable</div>
+      <p>Somewhere, every year of one place is playing at once.</p>
+      <p>A famine telegram. A tribunal’s ruling. A seismograph. A forecast for rain in 2070.</p>
+      <p>On one screen, small, a man is asleep in a chair under a canopy.</p>
+    </div>
+  </section>
+
+  <!-- Ch 1 -->
+  <section class="beat" data-ch="1"></section>
+  <section class="plate">
+    <img src="img/ch1.jpg" width="1376" height="768" loading="lazy" alt="A man in a white smock holds a hexagonal umbrella and looks across a village toward a railway line on the horizon.">
+    <div class="text">
+      <div class="mono">Ch 01 · 1876</div>
+      <p>The Great Famine kills between 5.6 and 9.6 million people, from Madras to Punjab. In a village in Kutch, the rains still hold.</p>
+      <p>The news arrives along the railway, on lines the village’s own men are building.</p>
+      <p>Meghji, named for a cloud, holds an umbrella he has never needed.</p>
+    </div>
+  </section>
+
+  <!-- Ch 2 -->
+  <section class="beat" data-ch="2"></section>
+  <section class="plate">
+    <img src="img/ch2.jpg" width="1376" height="768" loading="lazy" alt="In a dead famine village, a man opens the umbrella overhead; through its panels a green landscape shows. Families walk away down the road.">
+    <div class="text">
+      <div class="mono">Ch 02 · 1899</div>
+      <p>The monsoon fails. Gujarat will remember this as the Chhappaniyo Dukal, the famine of Samvat 1956.</p>
+      <p>Kutch loses thirteen in every hundred of its people in the decade. The village empties onto the road.</p>
+      <p>Meghji opens the umbrella. <span class="claim"><b class="tag">FICTION</b>Through its panels there is somewhere green.<span class="note">The portal is the story’s.</span></span></p>
+    </div>
+  </section>
+
+  <!-- Ch 3 -->
+  <section class="beat" data-ch="3"></section>
+  <section class="plate">
+    <img src="img/ch3.jpg" width="1376" height="768" loading="lazy" alt="At dusk on the salt flats, a man steps out of a geodesic sphere of hexagonal cells; a stone fort stands half sunk in floodwater.">
+    <div class="text">
+      <div class="mono">Ch 03 · 1819</div>
+      <p>The portal misfires. It opens backward.</p>
+      <p><span class="claim"><b class="tag">REAL</b>On 16 June 1819 the ground under the Rann rises into a ridge some six metres high and eighty kilometres long, and the river behind it stops. A fort sinks into a lake that was not there that morning.<span class="note">The 1819 Rann of Kutch earthquake: the Allah Bund and the fort at Sindri.</span></span></p>
+      <p>Before any tribunal, the earth drew the first border.</p>
+    </div>
+  </section>
+
+  <!-- Ch 4 -->
+  <section class="beat" data-ch="4"></section>
+  <section class="plate">
+    <img src="img/ch4.jpg" width="1376" height="768" loading="lazy" alt="In monsoon rain among broken houses, a man holds the umbrella over a family in a tent; a faint old saint with a dog and a donkey stands beside him.">
+    <div class="text">
+      <div class="mono">Ch 04 · 1956</div>
+      <p>The ground breaks under Anjar on 21 July 1956. Then the rain comes, onto the camps.</p>
+      <p>A Meghji leaves home without a word to dig out his own taluka, and holds the umbrella over a family in a tent.</p>
+      <p><span class="claim"><b class="tag">MYTH</b>Walking beside him, a saint who once rescued travellers in this same salt, with a dog and a donkey.<span class="note">Mekan Dada, 1667–1730, a Kutch legend.</span></span></p>
+      <p>The rain everyone waits for arrives at the worst possible moment.</p>
+    </div>
+  </section>
+
+  <!-- Ch 5 -->
+  <section class="beat" data-ch="5"></section>
+  <section class="plate">
+    <img src="img/ch5.jpg" width="1376" height="768" loading="lazy" alt="On the white salt flats, officials sit at a long table of maps; a man stands with his arms folded beside the open umbrella.">
+    <div class="text">
+      <div class="mono">Ch 05 · 1968</div>
+      <p>In 1965 two armies fight over a salt desert that is sea for part of every year.</p>
+      <p>In 1968 a tribunal divides it: about 780 square kilometres to one side, of the 9,100 claimed. One creek is left undecided. It still is.</p>
+      <p>A Meghji is asked to sign. He folds his arms.</p>
+    </div>
+  </section>
+
+  <!-- Ch 6 -->
+  <section class="beat" data-ch="6"></section>
+  <section class="plate">
+    <img src="img/ch6.jpg" width="1376" height="768" loading="lazy" alt="An older man sits alone on earthquake rubble in a dusty lane with empty hands; torn festival bunting lies in the stones.">
+    <div class="text">
+      <div class="mono">Ch 06 · 2001</div>
+      <p>Republic Day, 26 January 2001, 08:46. More than twenty thousand people die.</p>
+      <p>In this timeline, of all of them, the man who gave everything away by dusk has nothing left to give.</p>
+    </div>
+  </section>
+
+  <!-- Ch 7 -->
+  <section class="beat" data-ch="7"></section>
+  <section class="plate">
+    <img src="img/ch7.jpg" width="1376" height="768" loading="lazy" alt="On the white salt desert an umbrella lies dropped in the foreground; far off an old man walks away; a chair, a tent and a fort hang faint in the haze.">
+    <div class="text">
+      <div class="mono">Ch 07 · Today</div>
+      <p>The loss becomes forgetting.</p>
+      <p>The years stop staying where they belong. A chair appears in the salt. A fort. A tent.</p>
+      <p>He sets the umbrella down and walks out onto the white.</p>
+    </div>
+  </section>
+
+  <!-- Ch 8 -->
+  <section class="beat" data-ch="8"></section>
+  <section class="plate">
+    <img src="img/ch8.jpg" width="1376" height="768" loading="lazy" alt="At golden hour on the salt, a small child holds out the hexagonal umbrella, opening, to a very old man who bends toward it.">
+    <div class="text">
+      <div class="mono">Ch 08 · Today</div>
+      <p>A child from his village runs after him with the umbrella.</p>
+      <p>He does not know whose it is. He does not know whose child this is.</p>
+      <p>He opens it anyway.</p>
+      <p class="thesis">Within every moment, there is a possibility of a better future.</p>
+    </div>
+  </section>
+
+  <!-- Ch 9 -->
+  <section class="beat" data-ch="9"></section>
+  <section class="plate">
+    <img src="img/ch9.jpg" width="1376" height="768" loading="lazy" alt="Under a vast hexagonal canopy in the rain, six versions of one man, young to very old, sit in a circle; a child stands beside the oldest.">
+    <div class="text">
+      <div class="mono">Ch 09 · 2070</div>
+      <p>Every Meghji comes through his own opening: the famine boy, the rescuer in the rain, the man who would not sign, the survivor in the dust, the one who forgot.</p>
+      <p><span class="claim"><b class="tag">REAL, SMALL</b>They sit under one canopy and decide what it is for.<span class="note">A canopy that draws water from the air: Kutch dew condensers, 2005–07.</span></span></p>
+      <p><span class="claim"><b class="tag">CONTESTED</b>The rain is falling on green.<span class="note">A canopy that makes rain: the evidence that cloud seeding reliably increases rainfall is mixed.</span></span></p>
+    </div>
+  </section>
+
+  <section class="credits">
+    <div class="inner">
+      <div class="mono">Credits</div>
+      <ul>
+        <li>Story: Devang Chawhan · Pavilion: a 2021 team competition entry</li>
+        <li>Title and brief: <i>The Man with the Umbrella</i>, a 2021 design competition</li>
+        <li>Method after Lawrence Lek, <i>Sinofuturism (1839–2046 AD)</i>, 2016</li>
+        <li>Climate frame after Amitav Ghosh, <i>The Great Derangement</i>, 2016</li>
+        <li>Keyframes generated with Google Flow (Nano Banana 2), directed by the author</li>
+      </ul>
+      <p class="sources-myth"><span class="claim"><b class="tag">MYTH</b><span class="note">The 2021 pavilion claimed its canopy fungi split CO₂ into carbon and oxygen. No fungus does this.</span></span></p>
+      <div class="sources">
+        <div class="mono">Sources</div>
+        <ul>
+          <li>Great Famine of 1876–1878</li>
+          <li>Indian famine of 1899–1900 (Chhappaniyo Dukal); Encyclopaedia Britannica 1911, “Cutch”</li>
+          <li>1819 Rann of Kutch earthquake</li>
+          <li>1956 Anjar earthquake</li>
+          <li>Operation Desert Hawk; Sir Creek</li>
+          <li>2001 Gujarat earthquake</li>
+          <li>Mekan Dada</li>
+          <li>G. Sharan, dew harvesting in Kutch, IIM Ahmedabad working paper 2007-08-05</li>
+          <li>Cloud seeding (US National Research Council 2003; US GAO 2024)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+"use strict";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- reality toggle ---------- */
+const tg = document.getElementById("toggle");
+tg.addEventListener("click", () => {
+  const on = document.body.classList.toggle("reality");
+  tg.setAttribute("aria-pressed", on ? "true" : "false");
+});
+
+/* ---------- chapter data ---------- */
+// state weights: c closed, o open, p portal, v pavilion; tilt in radians
+const S = {
+  closed:{c:1,o:0,p:0,v:0,t:0}, open:{c:0,o:1,p:0,v:0,t:0}, portal:{c:0,o:0,p:1,v:0,t:0},
+  pav:{c:0,o:0,p:0,v:1,t:0}, fallen:{c:1,o:0,p:0,v:0,t:-1.35}, dropped:{c:.5,o:.5,p:0,v:0,t:-1.2}
+};
+const CH = [
+  {y:"1819–2070", rail:null,   name:"cable",   steps:[[1,S.closed]]},
+  {y:"1876",      rail:"1876", name:"prelude", steps:[[1,S.closed]]},
+  {y:"1899",      rail:"1899", name:"famine",  steps:[[.55,S.open],[1,S.portal]]},
+  {y:"1819",      rail:"1819", name:"allah bund", steps:[[1,S.portal]]},
+  {y:"1956",      rail:"1956", name:"seva",    steps:[[1,S.open]]},
+  {y:"1968",      rail:"1968", name:"tribunal",steps:[[1,S.open]]},
+  {y:"2001",      rail:"2001", name:"loss",    steps:[[1,S.fallen]]},
+  {y:"Today",     rail:"today",name:"forgetting", steps:[[1,S.dropped]]},
+  {y:"Today",     rail:"today",name:"the child",  steps:[[1,S.open]]},
+  {y:"2070",      rail:"2070", name:"council", steps:[[1,S.pav]]}
+];
+const NAMES = {c:"Closed", o:"Open", p:"Portal", v:"Pavilion", h:"Half open"};
+const lerpS = (a,b,k) => ({c:a.c+(b.c-a.c)*k,o:a.o+(b.o-a.o)*k,p:a.p+(b.p-a.p)*k,v:a.v+(b.v-a.v)*k,t:a.t+(b.t-a.t)*k});
+const smooth = x => x*x*(3-2*x);
+const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+const endState = i => i < 0 ? S.closed : CH[i].steps[CH[i].steps.length-1][1];
+function stateAt(i, k){            // chapter i, local progress k in [0,1]
+  let prev = endState(i-1), t0 = 0;
+  for (const [t1, s] of CH[i].steps){
+    if (k <= t1) return lerpS(prev, s, smooth(clamp((k-t0)/(t1-t0),0,1)));
+    prev = s; t0 = t1;
+  }
+  return prev;
+}
+
+/* ---------- scroll position → target ---------- */
+const beats = [...document.querySelectorAll("[data-ch]")];
+const ghost = document.getElementById("ghost"), where = document.getElementById("where");
+const railItems = [...document.querySelectorAll("#rail li")];
+let activeCh = -1;
+function readScroll(){
+  const vh = innerHeight; let ch = -1, k = 0;
+  for (const b of beats){
+    const r = b.getBoundingClientRect(), i = +b.dataset.ch;
+    if (r.top < vh*0.5){ ch = i; k = clamp((vh*0.5 - r.top)/(r.height*0.6), 0, 1); }
+  }
+  return {ch, k};
+}
+function updateChrome(ch){
+  if (ch === activeCh) return; activeCh = ch;
+  const c = CH[ch];
+  ghost.textContent = c ? c.y : "";
+  ghost.style.fontSize = (c && c.y.length > 5) ? "clamp(64px,12vw,200px)" : "";
+  where.textContent = c ? (c.y + " · " + String(ch).padStart(2,"0") + "/09") : "The Man with the Umbrella";
+  railItems.forEach(li => li.classList.toggle("on", !!c && li.dataset.y === c.rail));
+}
+
+/* ---------- WebGL umbrella ---------- */
+const cv = document.getElementById("stage");
+const gl = cv.getContext("webgl", {alpha:true, antialias:true, premultipliedAlpha:true});
+if (!gl){ document.documentElement.classList.add("nogl"); }
+
+const RUST = [0.706, 0.325, 0.165], PANEL = [0.957, 0.910, 0.824], SHAFT = [0.16, 0.15, 0.14], TANK = [0.74, 0.72, 0.68];
+
+// hex grid, axial radius 3 → 37 cells
+const cells = []; const SQ3 = Math.sqrt(3); let RMAX = 0;
+for (let q=-3; q<=3; q++) for (let r=-3; r<=3; r++){ if (Math.abs(q+r) > 3) continue;
+  const x = SQ3*(q + r/2), y = 1.5*r; cells.push([x,y]); RMAX = Math.max(RMAX, Math.hypot(x,y)); }
+RMAX += 1;
+const CORNER = []; for (let k=0;k<6;k++){ const a = Math.PI/180*(60*k-30); CORNER.push([Math.cos(a), Math.sin(a)]); }
+
+const norm = v => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l,v[1]/l,v[2]/l]; };
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const sub = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+function cap(rho, phi, A, U, V, C, R, tmax){
+  const th = tmax*rho, s = Math.sin(th), c = Math.cos(th), cp = Math.cos(phi), sp = Math.sin(phi);
+  return [C[0]+R*(c*A[0]+s*(cp*U[0]+sp*V[0])), C[1]+R*(c*A[1]+s*(cp*U[1]+sp*V[1])), C[2]+R*(c*A[2]+s*(cp*U[2]+sp*V[2]))];
+}
+const PA = norm([0,0.18,-1]), PU = [1,0,0], PV = norm(cross(PA,PU)), PC = [0,0.3,0], PR = 0.98, PT = Math.PI*0.68;
+function mapPt(x, y, w){
+  const rho = Math.hypot(x,y)/RMAX, phi = Math.atan2(y,x); const out = [0,0,0];
+  const add = (p,k) => { if (k){ out[0]+=p[0]*k; out[1]+=p[1]*k; out[2]+=p[2]*k; } };
+  const fr = 0.02 + 0.13*Math.sin(Math.PI*Math.min(rho,1)*0.92);
+  add([fr*Math.cos(phi), 1.02-1.15*rho, fr*Math.sin(phi)], w.c);
+  add(cap(rho,phi,[0,1,0],[1,0,0],[0,0,1],[0,1-1.25,0],1.25,1.05), w.o);
+  add(cap(rho,phi,PA,PU,PV,PC,PR,PT), w.p);
+  add([x/RMAX*2.5, 1.35-0.55*rho*rho, y/RMAX*2.5], w.v);
+  return out;
+}
+let model = (p) => p;                  // set per frame (tilt, yaw)
+function tri(arr, a, b, c){
+  a = model(a); b = model(b); c = model(c);
+  const n = norm(cross(sub(b,a), sub(c,a)));
+  arr.push(a[0],a[1],a[2],n[0],n[1],n[2], b[0],b[1],b[2],n[0],n[1],n[2], c[0],c[1],c[2],n[0],n[1],n[2]);
+}
+function cylinder(arr, y0, y1, r, segs){
+  if (r < 0.002 || y1-y0 < 0.002) return;
+  for (let i=0;i<segs;i++){
+    const a0 = i/segs*Math.PI*2, a1 = (i+1)/segs*Math.PI*2;
+    const p0=[r*Math.cos(a0),y0,r*Math.sin(a0)], p1=[r*Math.cos(a1),y0,r*Math.sin(a1)];
+    const q0=[p0[0],y1,p0[2]], q1=[p1[0],y1,p1[2]];
+    tri(arr,p0,q0,q1); tri(arr,p0,q1,p1);
+    tri(arr,[0,y1,0],q1,q0);
+  }
+}
+function build(w){
+  const frame=[], panel=[], shaft=[], tank=[], rim=[];
+  for (const [cx,cy] of cells){
+    const m0 = mapPt(cx, cy, w), dv = norm(sub(m0, [0,0.3,0])), ex = EXPLODE*vel;
+    const sh = p => [p[0]+dv[0]*ex, p[1]+dv[1]*ex, p[2]+dv[2]*ex];
+    const o = CORNER.map(([a,b]) => sh(mapPt(cx+0.94*a, cy+0.94*b, w)));
+    const i = CORNER.map(([a,b]) => sh(mapPt(cx+0.72*a, cy+0.72*b, w)));
+    const m = sh(m0);
+    for (let k=0;k<6;k++){ const k2=(k+1)%6;
+      tri(frame, o[k], o[k2], i[k2]); tri(frame, o[k], i[k2], i[k]);
+      tri(panel, m, i[k], i[k2]);
+    }
+  }
+  // shaft: thin in umbrella states, trunk for pavilion, gone in portal
+  const um = w.c + w.o;
+  const r = 0.024*um + 0.11*w.v, y0 = -1.15*um - 1.6*w.v, y1 = 1.12*um + 1.3*w.v;
+  cylinder(shaft, y0, y1, r, 14);
+  if (w.v > 0.01) cylinder(tank, -1.6, -1.6 + 0.16*w.v, 0.95*w.v, 28);
+  if (w.p > 0.01){
+    const k = w.p, g = p => [PC[0]+(p[0]-PC[0])*k, PC[1]+(p[1]-PC[1])*k, PC[2]+(p[2]-PC[2])*k];
+    const N = 48;
+    for (let j=0;j<N;j++){
+      const a0 = j/N*Math.PI*2, a1 = (j+1)/N*Math.PI*2;
+      const P = (R,t,a) => g(cap(1,a,PA,PU,PV,PC,R,t));
+      const fi0=P(PR,PT-0.03,a0), fi1=P(PR,PT-0.03,a1), fo0=P(PR*1.02,PT+0.13,a0), fo1=P(PR*1.02,PT+0.13,a1);
+      const bi0=P(PR*0.9,PT-0.03,a0), bi1=P(PR*0.9,PT-0.03,a1);
+      tri(rim, fi0, fo0, fo1); tri(rim, fi0, fo1, fi1);      // face of the rim
+      tri(rim, bi0, fi0, fi1); tri(rim, bi0, fi1, bi1);      // its depth, into the sphere
+    }
+  }
+  return {frame:new Float32Array(frame), panel:new Float32Array(panel), shaft:new Float32Array(shaft), tank:new Float32Array(tank), rim:new Float32Array(rim)};
+}
+
+/* matrices (column-major) */
+function persp(f,a,n,fa){ const t=1/Math.tan(f/2); return [t/a,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]; }
+function look(e,c,u){ const z=norm(sub(e,c)), x=norm(cross(u,z)), y=cross(z,x);
+  return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]), -(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]), -(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]), 1]; }
+function mul(a,b){ const o=new Array(16); for(let c=0;c<4;c++) for(let r=0;r<4;r++){ let s=0; for(let k=0;k<4;k++) s+=a[k*4+r]*b[c*4+k]; o[c*4+r]=s; } return o; }
+function xf(m,p){ const x=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], y=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13], w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15]; return [x/w,y/w]; }
+
+let prog, loc = {}, buf;
+if (gl){
+  const sh = (t,src) => { const s = gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER,
+    "attribute vec3 aP;attribute vec3 aN;uniform mat4 uVP;varying vec3 vN;void main(){vN=aN;gl_Position=uVP*vec4(aP,1.0);}"));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER,
+    "precision mediump float;varying vec3 vN;uniform vec4 uC;uniform float uE;void main(){vec3 L=normalize(vec3(0.35,0.85,0.55));float d=abs(dot(normalize(vN),L));vec3 c=(uC.rgb*(0.42+0.58*d)+uC.rgb*uE)*(gl_FrontFacing?1.0:0.6);gl_FragColor=vec4(min(c,vec3(1.0))*uC.a,uC.a);}"));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  for (const n of ["aP","aN"]) loc[n] = gl.getAttribLocation(prog, n);
+  for (const n of ["uVP","uC","uE"]) loc[n] = gl.getUniformLocation(prog, n);
+  buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(loc.aP); gl.enableVertexAttribArray(loc.aN);
+  gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  cv.addEventListener("webglcontextlost", e => { e.preventDefault(); document.documentElement.classList.add("nogl"); });
+}
+function draw(data, col, a, emit){
+  if (!data.length) return;
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(loc.aP, 3, gl.FLOAT, false, 24, 0);
+  gl.vertexAttribPointer(loc.aN, 3, gl.FLOAT, false, 24, 12);
+  gl.uniform4f(loc.uC, col[0], col[1], col[2], a); gl.uniform1f(loc.uE, emit);
+  gl.drawArrays(gl.TRIANGLES, 0, data.length/6);
+}
+
+/* ---------- loop ---------- */
+const cl = document.getElementById("cl"), clab = document.getElementById("clab");
+let cur = {...S.closed}, yaw = 0.35, dirty = true, lastKey = "";
+
+/* igloo.inc scroll model, read from its shipped bundle (App3D-f554a111.js, 2026-10-05):
+   frame-rate-independent damp; target t1 chases the input at .075 (max .075 screen/frame);
+   the view y chases t1 at .15; velocity += |dy|, friction .98, clamped 0..1;
+   after 1.4 s idle it eases (inOut, 1.6–2.4 s) to the nearest rest point; any input cancels. */
+const damp = (k, r) => 1 - Math.pow(1 - k, r), fric = (f, r) => Math.pow(f, r);
+const EXPLODE = 0.22;
+const mainEl = document.querySelector("main");
+const smoothOn = !reduce;
+let ty1 = scrollY/innerHeight, vy = ty1, vel = 0, lastT = 0, idleSince = performance.now(), tween = null, spacer = null;
+if (smoothOn){
+  document.documentElement.classList.add("smooth");
+  spacer = document.createElement("div"); spacer.setAttribute("aria-hidden","true"); document.body.appendChild(spacer);
+  const fit = () => { spacer.style.height = mainEl.offsetHeight + "px"; };
+  new ResizeObserver(fit).observe(mainEl); fit();
+}
+const markInput = () => { idleSince = performance.now(); tween = null; };
+["wheel","touchstart","touchmove","keydown","mousedown"].forEach(e => addEventListener(e, markInput, {passive:true}));
+// any scroll the tween did not make (scrollbar drag, find-in-page, a script) counts as the reader's input
+let expectY = null;
+addEventListener("scroll", () => { if (expectY === null || Math.abs(scrollY - expectY) > 2) markInput(); }, {passive:true});
+// rest points: the stage at rest inside each beat (either direction), and each plate's image
+// (forward only: auto-center never pulls a reader back out of text)
+function restPoints(){
+  const vh = innerHeight, pts = [];
+  document.querySelectorAll(".beat").forEach(b => pts.push({y: b.offsetTop + 0.22*vh, back: true}));
+  document.querySelectorAll(".plate").forEach(p => pts.push({y: p.offsetTop, back: false}));
+  return pts;
+}
+const inOut3 = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+function autoCenter(now){
+  if (!smoothOn) return;
+  if (tween){
+    const t = Math.min(1, (now - tween.t0)/tween.dur);
+    expectY = Math.round(tween.from + (tween.to - tween.from)*inOut3(t));
+    scrollTo(0, expectY);
+    if (t >= 1){ tween = null; idleSince = now; }
+    return;
+  }
+  expectY = null;
+  if (now - idleSince < 1400) return;
+  const y = scrollY, vh = innerHeight; let best = null;
+  if (y + vh >= document.documentElement.scrollHeight - 2){ idleSince = now; return; }   // at the end: stay
+  for (const p of restPoints()){ const d = p.y - y; if (d < 0 && !p.back) continue;
+    if (Math.abs(d) < 0.45*vh && (best === null || Math.abs(d) < Math.abs(best))) best = d; }
+  if (best !== null && Math.abs(best) > 2){
+    tween = {from:y, to:y+best, t0:now, dur:1000*clamp(Math.abs(best)/vh*6, 1.6, 2.4)};
+  } else idleSince = now;
+}
+
+/* label scramble on state change, in igloo's own glyphs (its label effect lives in WebGL; timing is ours) */
+let lastState = "", scr = null;
+function setLabel(state, sub){
+  if (state !== lastState){ lastState = state; scr = {txt:"State · " + state, t0:performance.now()}; }
+  let head = "State · " + state;
+  if (scr && !reduce){
+    const t = (performance.now() - scr.t0)/450, n = Math.floor(clamp(t,0,1)*scr.txt.length);
+    head = scr.txt.slice(0,n) + scr.txt.slice(n).replace(/\S/g, () => "-=+"[Math.floor(Math.random()*3)]);
+    if (t >= 1) scr = null;
+  }
+  clab.innerHTML = head + "<span>" + sub + "</span>";
+}
+function resize(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(innerWidth*dpr); cv.height = Math.round(innerHeight*dpr); dirty = true;
+}
+addEventListener("resize", resize); resize();
+
+function frame(now){
+  now = now || performance.now();
+  const r = lastT ? clamp((now - lastT)/(1000/60), 0.25, 4) : 1; lastT = now;
+  autoCenter(now);
+  const t2 = scrollY/innerHeight;
+  if (smoothOn){
+    const prev = vy, step = 0.075*r;
+    ty1 += clamp((t2 - ty1)*damp(0.075, r), -step, step);
+    vy += (ty1 - vy)*damp(0.15, r);
+    if (Math.abs(vy - t2) < 0.0001){ vy = ty1 = t2; }
+    vel = clamp((vel + Math.abs(vy - prev)*4)*fric(0.98, r), 0, 1); if (vel < 0.001) vel = 0;
+    mainEl.style.transform = "translate3d(0," + (-vy*innerHeight).toFixed(2) + "px,0)";
+  } else { vy = t2; vel = 0; }
+  const {ch, k} = readScroll();
+  updateChrome(ch);
+  const target = ch < 0 ? S.closed : stateAt(ch, k);
+  const tYaw = reduce ? 0.35 : 0.35 + 0.55*(ch + k + 1);
+  const f = reduce ? 1 : damp(0.09, r);
+  for (const key of ["c","o","p","v","t"]) cur[key] += (target[key]-cur[key])*f;
+  yaw += (tYaw - yaw)*f;
+  const key = [cur.c,cur.o,cur.p,cur.v,cur.t,yaw,cv.width,cv.height,activeCh,vel,scr?now:0].map(x=>(+x).toFixed(4)).join();
+  if (gl && (key !== lastKey || dirty)){ lastKey = key; dirty = false; render(); }
+  requestAnimationFrame(frame);
+}
+function render(){
+  const W = cv.width, H = cv.height, asp = W/H;
+  gl.viewport(0,0,W,H); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  // weights normalised
+  const s = cur.c+cur.o+cur.p+cur.v || 1; const w = {c:cur.c/s,o:cur.o/s,p:cur.p/s,v:cur.v/s};
+  const yw = yaw*(1 - w.p), cy = Math.cos(yw), sy = Math.sin(yw), ct = Math.cos(cur.t), st = Math.sin(cur.t);
+  const drop = -0.55*Math.abs(Math.sin(cur.t));
+  model = p => { // yaw about Y, then tilt about Z (lying down), then lower to ground
+    const x = p[0]*cy + p[2]*sy, z = -p[0]*sy + p[2]*cy, y = p[1];
+    return [x*ct - y*st, x*st + y*ct + drop, z];
+  };
+  const g = build(w);
+  const dist = 6.4 / Math.min(1, asp/1.15) * (1 + 0.35*w.v);
+  const VP = mul(persp(0.56, asp, 0.1, 60), look([0,0.35,dist],[0,0.05,0],[0,1,0]));
+  gl.uniformMatrix4fv(loc.uVP, false, new Float32Array(VP));
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  draw(g.shaft, SHAFT, 1, 0); draw(g.tank, TANK, 1, 0); draw(g.frame, RUST, 1, 0.05); draw(g.rim, RUST, 1, 0.12);
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  draw(g.panel, PANEL, 0.82, 0.18);
+  gl.depthMask(true);
+  // callout: from a rim point to a label
+  const rim = model(mapPt(RMAX*0.86, 0, w));
+  const ndc = xf(VP, rim), px = (ndc[0]*0.5+0.5)*innerWidth, py = (1-(ndc[1]*0.5+0.5))*innerHeight;
+  const lx = Math.min(innerWidth - 150, px + Math.max(60, innerWidth*0.12)), ly = Math.max(70, py - innerHeight*0.14);
+  cl.setAttribute("x1", px); cl.setAttribute("y1", py); cl.setAttribute("x2", lx); cl.setAttribute("y2", ly + 8);
+  const dom = (w.c > 0.3 && w.o > 0.3) ? "h" : Object.entries(w).sort((a,b)=>b[1]-a[1])[0][0];
+  clab.style.left = (lx + 6) + "px"; clab.style.top = ly + "px";
+  setLabel(NAMES[dom], activeCh >= 0 ? CH[activeCh].y + " · " + CH[activeCh].name : "Scroll to open");
+}
+if (!gl){ addEventListener("scroll", () => updateChrome(readScroll().ch), {passive:true}); updateChrome(-1); }
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
