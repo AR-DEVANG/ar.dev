@@ -189,10 +189,12 @@
       g.setLineDash([]);
     }
 
+    let blockers = [];  // hero text and buttons: a resting label never draws under them
     function label(g, i, strong) {
       if (W < 1100 && !strong) return;
       const [code, fx, fy] = SEEDS[i];
       const x = fx * W, y = fy * H;
+      if (!strong && blockers.some(r => x + 90 > r.left && x - 90 < r.right && y + 22 > r.top && y - 16 < r.bottom)) return;
       g.textAlign = 'center';
       g.font = `600 ${strong ? 14 : 12}px ui-monospace, SFMono-Regular, Menlo, monospace`;
       g.fillStyle = strong ? `rgb(${col.glow})` : col.muted;
@@ -226,6 +228,7 @@
         g.shadowBlur = 0;
         if (!reduced()) energy[i] = e * .9;
       }
+      blockers = [...document.querySelectorAll('.hero h1, .hero .lede, .hero .fields, .hero .eyebrow, .hero .hint')].map(el => el.getBoundingClientRect());
       SEEDS.forEach((_, i) => label(g, i, i === hoverRegion || i === selRegion));
       if (live && !reduced()) raf = requestAnimationFrame(frame);
     }

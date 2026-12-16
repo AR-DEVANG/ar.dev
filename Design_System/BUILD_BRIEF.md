@@ -82,3 +82,14 @@ devangchawhan.com: one public repository that a person scrolls and an agent read
 ## Ship gate
 
 The 11 rows of reference-first-build §6. Results go in `qa/RESULTS.md`, which is gitignored.
+
+## Social image
+
+`site/assets/og.jpg` (1200×627) is a real render of the page, not a mock-up. To remake it:
+1. Copy `tools/capture.html` into `site/`.
+2. Serve `site/`.
+3. Run headless Chrome on `_capture.html?w=1200&h=627&cx=.8&cy=.62&tip=0` at device-scale 2.
+4. Scale the result to 1200×627 and strip the EXIF.
+5. Remove the copy from `site/` again.
+
+The capture page loads the site in dark mode and moves a simulated pointer to light the glow.
